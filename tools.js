@@ -28,6 +28,41 @@ window.TOOLS = [
     url: "https://kasamikai.github.io/board.html",
     login: false
   },
+  {
+    name: "3D 積木建模",
+    zone: "網頁工具",
+    desc: "用積木拼出立體作品，可以挖洞、加文字，匯出給 3D 印表機。",
+    url: "https://kasamikai.github.io/modeler.html",
+    login: false
+  },
+  {
+    name: "3D 展示間",
+    zone: "網頁工具",
+    desc: "匯入 3D 模型，放進展覽館、書桌或戶外場景，拍照錄影。",
+    url: "https://kasamikai.github.io/viewer.html",
+    login: false
+  },
+  {
+    name: "圖片轉向量",
+    zone: "網頁工具",
+    desc: "編輯圖片、去背，轉成 SVG 或 DXF，可以拿去雷切。",
+    url: "https://kasamikai.github.io/vector.html",
+    login: false
+  },
+  {
+    name: "雷切盒產生器",
+    zone: "網頁工具",
+    desc: "選款式、填尺寸，直接下載木盒的雷切檔。",
+    url: "https://kasamikai.github.io/box.html",
+    login: false
+  },
+  {
+    name: "電路實驗室",
+    zone: "網頁工具",
+    desc: "Arduino、ESP32 接線圖、模擬、範例程式和小測驗。",
+    url: "https://kasamikai.github.io/circuit.html",
+    login: false
+  },
 ];
 
 /* 學生作品區的後台網址:GAS 部署後，把 /exec 結尾的網址貼在引號裡。

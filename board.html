@@ -7,39 +7,48 @@
 <link rel="stylesheet" href="student.css">
 <style>
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}main{flex:1;width:100%}
-.mini{min-height:44px;padding:0 14px}.red{background:#fff;border-color:var(--red);color:var(--red)}.red:hover{background:#fdeceb}
-.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}.home form,.home>div{display:grid;gap:14px}
-#boards{display:grid;gap:10px;margin-top:20px}#boards div{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--sky);border-radius:10px;padding:12px 16px}#boards a{flex:1 1 160px;font-weight:700;color:var(--blue);overflow-wrap:anywhere;padding-block:8px}
-#bar{padding:14px max(16px,2.5vw);background:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center}#bar>div{flex:1 1 260px}#bar h1{font-size:clamp(22px,3vw,30px);overflow-wrap:anywhere}#bar p{color:var(--soft);overflow-wrap:anywhere}#bar>a{color:var(--blue);font-weight:700;text-decoration:none;min-height:44px;display:flex;align-items:center}
-#bar input{width:150px;margin:0;min-height:44px;padding:6px 12px}
-#wall{flex:1;padding:20px max(16px,2.5vw) 110px;--t:#0c1a33;color:var(--t)}
-.bg0{background:#dce8ff}.bg1{background:#cdf3ee}.bg2{background:#ffefbd}.bg3{background:#ffdcd2}#wall.bg4{background:#123069;--t:#fff}
-#lanes{display:flex;gap:16px;align-items:flex-start}.lane{flex:1 1 0;display:grid;gap:16px;align-content:start;min-height:80px}
-.cols #lanes{overflow-x:auto;padding-bottom:14px}.cols .lane{flex:1 0 270px;max-width:420px}.lane h2{display:flex;justify-content:space-between;align-items:center;gap:8px;overflow-wrap:anywhere}.lane h2 button{width:44px;height:44px;flex:none;border:0;border-radius:8px;background:var(--blue);color:#fff;font-size:24px;line-height:1;cursor:pointer}
-.time #lanes{max-width:640px;margin:auto}
-.post{background:#fff;color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 2px 6px #0c1a3326}.post.wait{outline:3px dashed var(--blue);outline-offset:-3px}.post.over{box-shadow:0 -5px 0 var(--blue)}
-.c1{background:#fff3c4}.c2{background:#d3f5ee}.c3{background:#ffe0d8}.c4{background:#e0e9ff}.c5{background:#ecdffb}
-.open{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 16px 6px;cursor:pointer}.open b{display:block;font-size:18px;line-height:1.35;overflow-wrap:anywhere}.open span,.full{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.open span{display:-webkit-box;-webkit-line-clamp:10;-webkit-box-orient:vertical;overflow:hidden}.open small,.by{color:var(--soft);font-size:14px;display:block}
-.post img,#view img{display:block;width:100%;height:auto;background:#edf1f8;min-height:60px}.post .pic{display:block;border:0;padding:0;width:100%;cursor:pointer;background:none}#view img{max-height:60vh;object-fit:contain}
-.link{display:block;margin:6px 16px;padding:10px 12px;border:1px solid #0c1a3330;border-radius:8px;color:var(--blue);font-weight:700;overflow-wrap:anywhere;text-decoration:none;background:#fff}.link:hover{text-decoration:underline}.link img{margin-bottom:8px;border-radius:4px}
-.act{display:flex;flex-wrap:wrap;padding:0 8px 6px}.act button{border:0;background:none;min-height:44px;padding:0 10px;cursor:pointer;font-weight:500;border-radius:8px}.act button:hover{background:#0c1a3312}.act [aria-pressed=true]{color:var(--blue);font-weight:700}
-#fab{position:fixed;right:max(16px,2.5vw);bottom:22px;border-radius:30px;min-height:58px;font-size:18px;box-shadow:0 6px 18px #0c1a3350;border:0}
-dialog{border:0;border-radius:14px;padding:22px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink);color-scheme:light}dialog::backdrop{background:#0c1a33a6}dialog form,dialog .stack{display:grid;gap:14px}
+.mini{min-height:44px;padding:0 16px;border-radius:22px}.red{background:#fff;border-color:var(--red);color:var(--red)}.red:hover{background:#fdeceb}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#home .top{background:linear-gradient(120deg,#dbe9ff,#d5f6f1 55%,#fff0d2);overflow:hidden}#home .top .in>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}#home .top svg{width:100%;height:auto;max-height:260px;display:block}
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:48px;align-items:start}.home form,.home>div{display:grid;gap:14px}
+#boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px;margin-top:8px}#boards>div{border-radius:16px;overflow:hidden;box-shadow:0 4px 18px #0c1a3320;background:#fff;display:flex;flex-direction:column;transition:transform .15s}#boards>div:hover{transform:translateY(-3px)}#boards a{font-weight:700;font-size:18px;line-height:1.35;color:var(--ink);text-decoration:none;overflow-wrap:anywhere;padding:14px 16px 2px}#boards a::before{content:"";display:block;height:84px;margin:-14px -16px 12px;background:linear-gradient(120deg,var(--a),var(--b))}#boards .tip{padding:0 16px}#boards button{align-self:flex-start;margin:8px 8px 10px;border:0;background:none;color:var(--red);min-height:40px;padding:0 10px;cursor:pointer;border-radius:8px}#boards button:hover{background:#fdeceb}#boards>p{grid-column:1/-1}
+/* 牆面與背景 */
+#room{--t:#0c1a33;--ln:#ffffff8c;color:var(--t);background-attachment:fixed;background-size:cover}
+#room.bg0{background-color:#eaf2ff;background-image:radial-gradient(#1f62f226 1.6px,transparent 1.7px),linear-gradient(160deg,#dce9ff,#eefaff 45%,#fff3e2);background-size:22px 22px,cover}
+#room.bg1{background-color:#8fdde8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 120q150-70 300 0t300 0 300 0 300 0v180H0z' fill='%2347bcd6' opacity='.5'/%3E%3Cpath d='M0 180q150-60 300 0t300 0 300 0 300 0v120H0z' fill='%231f95c4' opacity='.55'/%3E%3Cpath d='M0 235q150-45 300 0t300 0 300 0 300 0v65H0z' fill='%231672ab' opacity='.7'/%3E%3C/svg%3E"),linear-gradient(#d9f7fa,#8fdde8);background-size:100% 46vh,cover;background-position:bottom,center;background-repeat:no-repeat}
+#room.bg2{background-color:#fffdf3;background-image:linear-gradient(#e7c97855 1px,transparent 1px),linear-gradient(90deg,#e7c97855 1px,transparent 1px);background-size:28px 28px}
+#room.bg3{background-color:#ffb59e;background-image:radial-gradient(circle at 78% 82%,#fff3cf 0 9vmin,#ffe0a855 9.3vmin 15vmin,transparent 15.3vmin),linear-gradient(#ffd9e0,#ffc3ae 55%,#ff9f86)}
+#room.bg4{--t:#fff;--ln:#ffffff1f;background-color:#0f1f4d;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#bcd2ff 1px,transparent 1.5px),linear-gradient(#0b1638,#1b3a86 70%,#3a5fb8);background-size:130px 130px,86px 86px,cover;background-position:0 0,40px 62px,center}
+#bar{padding:22px max(18px,3vw) 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}#bar>div{flex:1 1 300px}#bar h1{font-size:clamp(28px,4vw,42px);overflow-wrap:anywhere}#bar p{color:inherit;opacity:.82;font-size:17px;overflow-wrap:anywhere}#bar>a{color:inherit;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 6px}
+#bar .alt{border-color:#fff;color:var(--ink)}#bar input{width:170px;margin:0;min-height:44px;padding:6px 16px;border:0;border-radius:22px;color:var(--ink);box-shadow:0 1px 5px #0c1a3322}
+#wall{flex:1;padding:16px max(18px,3vw) 120px}#lanes{display:flex;gap:18px;align-items:flex-start}.lane{flex:1 1 0;display:grid;gap:18px;align-content:start}
+.cols #lanes{overflow-x:auto;padding-bottom:14px}.cols .lane{flex:1 0 280px;max-width:430px;background:var(--ln);border-radius:18px;padding:12px;min-height:200px;gap:14px}.lane h2{display:flex;justify-content:space-between;align-items:center;gap:8px;overflow-wrap:anywhere;padding-left:6px}.lane h2 button{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#fff;color:var(--blue);font-size:26px;line-height:1;cursor:pointer}.lane h2 button:hover{background:var(--blue);color:#fff}
+.time #lanes{max-width:660px;margin:auto;position:relative}.time .lane{border-left:4px solid var(--ln);padding-left:26px}.time .post::before{content:"";position:absolute;left:-37px;top:24px;width:16px;height:16px;border-radius:50%;background:var(--blue);border:4px solid #fff}
+.post{position:relative;background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 1px 2px #0c1a331f,0 8px 22px #0c1a3321;transition:transform .16s,box-shadow .16s;animation:pop .25s ease-out}.post:hover{transform:translateY(-3px);box-shadow:0 2px 4px #0c1a331f,0 14px 30px #0c1a3330}@keyframes pop{from{opacity:0;transform:scale(.97)}}.post:has([open]){z-index:3}.post.wait{outline:3px dashed var(--blue);outline-offset:-3px}.post.over{box-shadow:0 -6px 0 var(--blue)}
+.c1{background:#fff2bf}.c2{background:#cdf5ec}.c3{background:#ffddd2}.c4{background:#dbe7ff}.c5{background:#ebddfd}
+.open{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 18px 4px;cursor:pointer;border-radius:16px}.open b{display:block;font-size:20px;line-height:1.35;margin-top:10px;overflow-wrap:anywhere}.open>span:last-child{margin-top:4px}.tx,.full{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.tx{display:-webkit-box;-webkit-line-clamp:10;-webkit-box-orient:vertical;overflow:hidden}.by{color:var(--soft);font-size:14px;display:block}
+.who{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.3;color:var(--soft)}.who strong{display:block;color:var(--ink);font-size:15px;overflow-wrap:anywhere}.who i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;font-style:normal;font-weight:700;font-size:16px;color:#fff}
+.post img,#view img{display:block;width:100%;height:auto;background:#edf1f8;min-height:60px}.post .pic{display:block;border:0;padding:0;width:100%;cursor:pointer;background:none;border-radius:16px 16px 0 0;overflow:hidden}#view img{max-height:60vh;object-fit:contain;border-radius:10px}
+.link{display:block;margin:8px 18px 4px;padding:11px 13px;border-radius:10px;color:var(--blue);font-weight:700;overflow-wrap:anywhere;text-decoration:none;background:#ffffffd9;box-shadow:inset 0 0 0 1px #0c1a331f}.link:hover{text-decoration:underline}.link img{margin-bottom:8px;border-radius:6px}
+.act{display:flex;align-items:center;padding:4px 10px 8px}.act button,.act summary{border:0;background:none;min-height:44px;min-width:44px;padding:0 10px;cursor:pointer;font-weight:700;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#33445f;list-style:none}.act summary::-webkit-details-marker{display:none}.act button:hover,.act summary:hover{background:#0c1a3312}.act [aria-pressed=true]{color:#d9304f}.act [aria-pressed=true] .ic{fill:currentColor}.act .yes{background:var(--blue);color:#fff;margin-left:6px;padding:0 16px}.act .yes:hover{background:#124bc8}
+.act details{margin-left:auto;position:relative}.act details>div{position:absolute;right:0;top:46px;background:#fff;border-radius:12px;box-shadow:0 8px 28px #0c1a3345;padding:6px;display:grid;min-width:130px;z-index:4}.act details button{justify-content:flex-start;border-radius:8px;font-weight:500}
+#fab{position:fixed;right:max(18px,3vw);bottom:24px;border-radius:32px;min-height:62px;padding:0 26px;font-size:18px;box-shadow:0 8px 24px #0c1a3355;border:0;gap:8px}
+dialog{border:0;border-radius:20px;padding:24px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink);color-scheme:light;box-shadow:0 20px 60px #0c1a3360}dialog::backdrop{background:#0c1a3399}dialog form,dialog .stack{display:grid;gap:14px}
 .row{display:flex;flex-wrap:wrap;gap:10px}.row .btn{flex:1 1 auto}textarea{min-height:120px;resize:vertical}
-fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:700;margin-bottom:6px}fieldset label{position:relative;width:44px;height:44px;border-radius:8px;border:2px solid var(--line);overflow:hidden;cursor:pointer}fieldset input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}fieldset label:has(:checked){border:4px solid var(--blue)}fieldset label:has(:focus-visible){outline:3px solid var(--cyan);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px}legend{font-weight:700;margin-bottom:6px}fieldset label{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);overflow:hidden;cursor:pointer}#bgs label{width:86px;height:58px;border-radius:12px;background-size:cover!important}fieldset input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}fieldset label:has(:checked){border:4px solid var(--blue)}fieldset label:has(:focus-visible){outline:3px solid var(--cyan);outline-offset:2px}
 .sw{display:flex;gap:12px;align-items:center;font-weight:500;min-height:44px}.sw input{width:24px;height:24px;min-height:0;margin:0;flex:none}
-#coms{display:grid;gap:10px}#coms div{background:var(--sky);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}#coms p{white-space:pre-wrap;color:var(--ink)}#coms button{border:0;background:none;color:var(--blue);min-height:36px;padding:0 10px 0 0;cursor:pointer}
+#coms{display:grid;gap:10px}#coms>div{background:var(--sky);border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}#coms p{white-space:pre-wrap;color:var(--ink);margin-top:4px}#coms button{border:0;background:none;color:var(--blue);min-height:36px;padding:0 12px 0 0;cursor:pointer}
 #pv{max-height:180px;border-radius:8px;display:block;max-width:100%}#qr svg{width:min(300px,70vw);height:auto;display:block;margin:auto}
-#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:8px;max-width:calc(100vw - 32px);z-index:5}
-.none{text-align:center;padding:60px 16px;font-size:18px;color:inherit}
-@media(max-width:700px){.home{grid-template-columns:minmax(0,1fr)}.cols .lane{flex-basis:82vw}#bar input{flex:1 1 130px}}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:24px;max-width:calc(100vw - 32px);z-index:5}
+.none{text-align:center;padding:7vh 16px;font-size:19px;font-weight:700;color:inherit!important;width:100%}.none svg{display:block;width:min(320px,80%);height:auto;margin:0 auto 18px}
+@media(max-width:700px){.home,#home .top .in>div{grid-template-columns:minmax(0,1fr)}.home{gap:34px}#home .top svg{max-height:170px}.cols .lane{flex-basis:84vw}#bar{padding-top:16px}#bar input{flex:1 1 130px}}
 @media print{#bar input,#bar button,#bar>a,#fab,.act{display:none!important}}
 </style></head><body>
-<div id="home" hidden><header class="top"><div class="in"><nav aria-label="主選單"><a href="index.html">MR.K的數位倉庫</a><a href="students.html">學生作品</a></nav><h1>協作牆</h1><p>大家把想法、圖片和連結貼在同一面牆上，一起看、按讚和留言。</p></div></header>
+<div id="home" hidden><header class="top"><div class="in"><nav aria-label="主選單"><a href="index.html">MR.K的數位倉庫</a><a href="students.html">學生作品</a></nav><div><div><h1>協作牆</h1><p>大家把想法、圖片和連結貼在同一面牆上，一起看、按讚和留言。</p></div><svg viewBox="0 0 460 260" role="img" aria-label="貼在牆上的彩色便利貼"><g><g transform="rotate(-6 90 120)"><rect x="22" y="48" width="138" height="146" rx="14" fill="#0c1a33" opacity=".1" transform="translate(5 8)"/><rect x="22" y="48" width="138" height="146" rx="14" fill="#fff2bf"/><circle cx="48" cy="76" r="13" fill="#ff8a5c"/><path d="M70 71h60M70 82h36M38 112h104M38 130h88M38 148h62" stroke="#b9952f" stroke-width="6" stroke-linecap="round"/></g><g transform="rotate(4 240 120)"><rect x="172" y="22" width="150" height="184" rx="14" fill="#0c1a33" opacity=".1" transform="translate(5 8)"/><rect x="172" y="22" width="150" height="184" rx="14" fill="#fff"/><path d="M172 36a14 14 0 0 1 14-14h122a14 14 0 0 1 14 14v76H172z" fill="#9bd8f5"/><circle cx="288" cy="50" r="13" fill="#ffd34d"/><path d="M172 112l46-46 32 30 20-18 52 34z" fill="#2fa58c"/><path d="M190 136h100M190 154h72" stroke="#8fa0bb" stroke-width="6" stroke-linecap="round"/><path d="M204 188c-16-9-15-22-6-22 4 0 6 4 6 4s2-4 6-4c9 0 10 13-6 22z" fill="#d9304f"/></g><g transform="rotate(-3 390 150)"><rect x="336" y="72" width="112" height="128" rx="14" fill="#0c1a33" opacity=".1" transform="translate(5 8)"/><rect x="336" y="72" width="112" height="128" rx="14" fill="#cdf5ec"/><circle cx="360" cy="98" r="12" fill="#1f62f2"/><path d="M380 94h48M380 105h28M352 130h80M352 148h58M352 166h70" stroke="#3a9c87" stroke-width="6" stroke-linecap="round"/></g></g></svg></div></div></header>
 <main class="in"><div class="home"><form id="join"><h2>加入一面牆</h2><label for="code">牆的代碼 <small>用老師給的連結進入就不用填</small><input id="code" autocomplete="off" maxlength="10"></label><button class="btn">進入</button></form>
 <div><h2>老師管理</h2><form id="login"><label for="pw">管理密碼 <small>在試算表的「設定」頁</small><input id="pw" type="password" autocomplete="off"></label><button class="btn alt">登入</button></form><button class="btn" id="make" hidden>建立新的牆</button><button class="btn alt" id="logout" hidden>登出管理</button><div id="boards"></div></div></div></main></div>
-<div id="room" hidden style="flex:1;flex-direction:column"><header id="bar"><div><h1 id="bt">協作牆</h1><p id="bd"></p></div><input id="q" type="search" placeholder="搜尋貼文" aria-label="搜尋貼文"><button class="btn mini" id="share">分享</button><button class="btn alt mini" id="conf" hidden>設定</button><button class="btn alt mini" id="csv" hidden>匯出</button><a href="#home">所有的牆</a></header>
-<div id="wall"><div id="lanes" aria-live="off"></div></div><button class="btn" id="fab" hidden>新增貼文</button></div>
+<div id="room" hidden style="flex:1;flex-direction:column"><header id="bar"><div><h1 id="bt">協作牆</h1><p id="bd"></p></div><input id="q" type="search" placeholder="搜尋貼文" aria-label="搜尋貼文"><button class="btn mini" id="share">分享</button><button class="btn alt mini" id="conf" hidden>設定</button><button class="btn alt mini" id="csv" hidden>匯出</button><a href="#home">回首頁</a></header>
+<div id="wall"><div id="lanes" aria-live="off"></div></div><button class="btn" id="fab" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新增貼文</button></div>
 <div id="toast" role="status" hidden></div>
 
 <dialog id="edit" aria-labelledby="eh"><form id="ef"><h2 id="eh">新增貼文</h2>
@@ -64,7 +73,7 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 
 <script src="tools.js"></script><script src="student.js"></script><script src="qrcode.js"></script>
 <script>{
-const BG=['#dce8ff','#cdf3ee','#ffefbd','#ffdcd2','#123069'],BN=['天藍','薄荷','暖黃','珊瑚','深藍'],PC=['#fff','#fff3c4','#d3f5ee','#ffe0d8','#e0e9ff','#ecdffb'],PN=['白','黃','綠','橘','藍','紫'];
+const BG=['linear-gradient(150deg,#cfe1ff,#eefaff 50%,#ffe9cc)','linear-gradient(#d9f7fa 30%,#47bcd6 60%,#1672ab)','linear-gradient(#e7c978 1px,transparent 1px) 0 0/100% 12px,linear-gradient(90deg,#e7c978 1px,transparent 1px) 0 0/12px 100%,#fffdf3','linear-gradient(#ffd9e0,#ffc3ae 55%,#ff9f86)','radial-gradient(#fff 1px,transparent 1.6px) 0 0/16px 16px,linear-gradient(#0b1638,#3a5fb8)'],BN=['晨光','海洋','方格紙','晚霞','星空'],PC=['#fff','#fff2bf','#cdf5ec','#ffddd2','#dbe7ff','#ebddfd'],PN=['白','黃','綠','橘','藍','紫'];
 const get=(s,k)=>{try{return s.getItem(k)||''}catch{return''}},put=(s,k,v)=>{try{v?s.setItem(k,v):s.removeItem(k)}catch{}};
 let token=get(localStorage,'mrk-token');if(!token){token=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');put(localStorage,'mrk-token',token)}
 let pw=get(sessionStorage,'mrk-admin'),id='',B=null,ver='',timer=0,seen=null,editing=null,image='',noimg=false,drag=null,last=Date.now(),busy=false,lanesN=0;
@@ -85,7 +94,7 @@ async function home(){
   $('login').hidden=!!pw;$('make').hidden=$('logout').hidden=!pw;$('boards').textContent='';if(!pw)return;
   $('boards').append(el('p','tip','載入中…'));
   try{const r=await call('b_list');$('boards').textContent='';
-    for(const b of r.boards){const d=el('div'),a=el('a','',b.title);a.href='#b-'+b.id;d.append(a,el('span','tip',when(b.time)),btn('刪除',()=>sure('刪除「'+b.title+'」？學生會看不到這面牆。',async()=>{await call('b_del',{board:b.id});home()}),'btn red mini'));$('boards').append(d)}
+    for(const b of r.boards){const d=el('div'),a=el('a','',b.title),[x,y]=[['#9cc2ff','#c8f3ee'],['#6fd3e0','#2f8fd0'],['#ffe08a','#ffb86b'],['#ffc0cb','#ff9f86'],['#8fa8ff','#4a5fd0']][[...b.id].reduce((n,c)=>n+c.charCodeAt(0),0)%5];d.style.setProperty('--a',x);d.style.setProperty('--b',y);a.href='#b-'+b.id;d.append(a,el('span','tip',when(b.time)),btn('刪除',()=>sure('刪除「'+b.title+'」？學生會看不到這面牆。',async()=>{await call('b_del',{board:b.id});home()})));$('boards').append(d)}
     if(!r.boards.length)$('boards').append(el('p','','還沒有牆，先建立第一面吧。'));
   }catch(e){$('login').hidden=!!pw;$('make').hidden=$('logout').hidden=!pw;$('boards').textContent='';$('boards').append(el('p','note bad',e.message))}
 }
@@ -109,16 +118,22 @@ function pic(p){const i=el('img');i.alt=p.title||'貼文圖片';i.loading='lazy'
   i.onerror=async()=>{i.onerror=null;try{i.src=(await call('img',{id:p.id})).data}catch{i.alt='圖片載入失敗'}};return i}
 function linkBox(u){if(!/^https?:\/\//i.test(u))return'';const a=el('a','link');a.href=u;a.target='_blank';a.rel='noopener noreferrer nofollow';const y=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(u);if(y){const i=el('img');i.alt='影片縮圖';i.loading='lazy';i.src='https://i.ytimg.com/vi/'+y[1]+'/mqdefault.jpg';a.append(i)}let h=u;try{h=new URL(u).hostname}catch{}a.append(y?'在 YouTube 觀看':'打開連結：'+h);return a}
 const sorted=()=>{const q=$('q').value.trim().toLowerCase(),L=B.posts.filter(p=>!q||[p.title,p.text,p.nick,p.link].join(' ').toLowerCase().includes(q));return B.conf.layout==='time'?L.sort((a,b)=>a.time<b.time?-1:1):L.sort((a,b)=>b.ord-a.ord)};
+const IC={like:'<path d="M12 20.5C4 15.5 3 11.5 3 9a4.8 4.8 0 0 1 9-2.3A4.8 4.8 0 0 1 21 9c0 2.5-1 6.5-9 11.5z"/>',talk:'<path d="M21 11.5a8 8 0 0 1-8.5 7.8 9.5 9.5 0 0 1-3.7-.8L4 20l1.5-4A7.6 7.6 0 0 1 4 11.5a8 8 0 0 1 8.5-7.8 8 8 0 0 1 8.5 7.8z"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>'};
+const icon=(k,label,f)=>{const b=btn('',f);b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';const n=el('span');b.append(n);b.n=t=>{n.textContent=t||'';b.setAttribute('aria-label',label+(t?' '+t:''))};return b};
+const who=(n,t)=>{const h=el('span','who'),i=el('i','',[...n][0].toUpperCase()),d=el('span');i.style.background=['#1f62f2','#0f8f86','#c9551f','#8a4fd0','#c2366b','#3d7d35'][[...n].reduce((a,c)=>a+c.codePointAt(0),0)%6];d.append(el('strong','',n),t);h.append(i,d);return h};
 function card(p){
   const c=el('article','post c'+p.color+(p.wait?' wait':'')),o=btn('',()=>show(p.id),'open');
   if(p.img){const b=btn('',()=>show(p.id),'pic');b.append(pic(p));b.setAttribute('aria-label','打開圖片');c.append(b)}
-  o.append(el('small','',p.nick+'，'+when(p.time)+(p.wait?'，等待審核':'')));if(p.title)o.append(el('b','',p.title));if(p.text)o.append(el('span','',p.text));c.append(o);if(p.link)c.append(linkBox(p.link));
-  const a=el('div','act'),k=btn('讚 '+p.likes,()=>lock(k,async()=>{p.liked=!p.liked;p.likes+=p.liked?1:-1;k.textContent='讚 '+p.likes;k.setAttribute('aria-pressed',p.liked);try{await call('p_like',{id:p.id});await fresh()}catch(e){toast(e.message);pull(1)}}));k.setAttribute('aria-pressed',p.liked);a.append(k);
-  if(B.conf.comment)a.append(btn('留言 '+p.comments.length,()=>show(p.id)));
-  if(B.admin&&p.wait)a.append(btn('通過',e=>lock(e.target,()=>run('p_ok',{id:p.id}))));
-  if(p.mine&&B.conf.open||B.admin)a.append(btn('編輯',()=>form(p)));
-  if(p.mine||B.admin)a.append(btn('刪除',()=>sure('刪除這則貼文？',()=>run('p_del',{id:p.id},1))));
-  if(B.admin&&B.conf.layout!=='time'){a.append(btn('往前',()=>step(p,-1)),btn('往後',()=>step(p,1)));
+  o.append(who(p.nick,when(p.time)+(p.wait?'，等待審核':'')));if(p.title)o.append(el('b','',p.title));if(p.text)o.append(el('span','tx',p.text));c.append(o);if(p.link)c.append(linkBox(p.link));
+  const a=el('div','act'),k=icon('like','讚',()=>lock(k,async()=>{p.liked=!p.liked;p.likes+=p.liked?1:-1;k.n(p.likes);k.setAttribute('aria-pressed',p.liked);try{await call('p_like',{id:p.id});await fresh()}catch(e){toast(e.message);pull(1)}}));k.n(p.likes);k.setAttribute('aria-pressed',p.liked);a.append(k);
+  if(B.conf.comment){const t=icon('talk','留言',()=>show(p.id));t.n(p.comments.length);a.append(t)}
+  if(B.admin&&p.wait)a.append(btn('通過',e=>lock(e.target,()=>run('p_ok',{id:p.id})),'yes'));
+  const M=el('div'),item=(t,f)=>M.append(btn(t,()=>{M.parentNode.open=false;f()}));
+  if(p.mine&&B.conf.open||B.admin)item('編輯',()=>form(p));
+  if(B.admin&&B.conf.layout!=='time'){item('往前移',()=>step(p,-1));item('往後移',()=>step(p,1))}
+  if(p.mine||B.admin)item('刪除',()=>sure('刪除這則貼文？',()=>run('p_del',{id:p.id},1)));
+  if(M.children.length){const d=el('details'),u=el('summary');u.setAttribute('aria-label','更多');u.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+IC.more+'</svg>';d.append(u,M);a.append(d)}
+  if(B.admin&&B.conf.layout!=='time'){
     c.draggable=true;c.ondragstart=e=>{drag=p;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',p.id)};c.ondragend=()=>{if(drag){drag=null;draw()}};
     c.ondragover=e=>{if(drag&&drag!==p){e.preventDefault();c.classList.add('over')}};c.ondragleave=()=>c.classList.remove('over');c.ondrop=e=>{if(!drag||drag===p)return;e.preventDefault();e.stopPropagation();before(drag,p)}}
   c.append(a);return c;
@@ -129,12 +144,12 @@ const before=(x,p)=>place(x,p.col,peers(p.col,x).indexOf(p));
 function step(p,n){const L=B.posts.filter(x=>B.conf.layout!=='cols'||x.col===p.col).sort((a,b)=>b.ord-a.ord),i=L.indexOf(p)+n;if(i<0||i>=L.length)return toast(n<0?'已經在最前面':'已經在最後面');place(p,p.col,i)}
 async function run(a,o,up){try{const r=await call(a,o);await fresh();return r}catch(e){if(up)throw e;toast(e.message);pull(1)}}
 function draw(){
-  if(!B)return;const f=B.conf,L=sorted();document.title=B.title;$('bt').textContent=B.title;$('bd').textContent=f.desc;$('wall').className=f.layout+' bg'+f.bg;
+  if(!B)return;const f=B.conf,L=sorted();document.title=B.title;$('bt').textContent=B.title;$('bd').textContent=f.desc;$('wall').className=f.layout;$('room').className='bg'+f.bg;
   $('conf').hidden=$('csv').hidden=!B.admin;$('fab').hidden=!(f.open||B.admin);const left=$('lanes').scrollLeft;$('lanes').textContent='';
-  if(!L.length&&f.layout!=='cols'){$('lanes').append(el('p','none',B.posts.length?'沒有符合的貼文。':f.open?'牆上還是空的，來貼第一則吧。':'牆上還沒有貼文。'));return}
+  if(!L.length&&f.layout!=='cols'){const z=el('div','none');if(!B.posts.length)z.innerHTML='<svg viewBox="0 0 320 170" aria-hidden="true"><g fill="#fff" stroke="#1f62f2" stroke-width="3" stroke-dasharray="7 7"><rect x="14" y="34" width="88" height="104" rx="14" transform="rotate(-5 58 86)"/><rect x="218" y="34" width="88" height="104" rx="14" transform="rotate(5 262 86)"/></g><rect x="108" y="16" width="104" height="128" rx="16" fill="#1f62f2"/><path d="M160 58v44M138 80h44" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg>';z.append(B.posts.length?'沒有符合的貼文。':f.open?'牆上還是空的，來貼第一則吧。':'牆上還沒有貼文。');$('lanes').append(z);return}
   const n=lanesN=f.layout==='cols'?f.cols.length:f.layout==='time'?1:Math.max(1,Math.floor(($('wall').clientWidth-32)/290));
   const ls=Array.from({length:n},(_,i)=>{const l=el('section','lane');if(f.layout==='cols'){const h=el('h2','',f.cols[i]);if(f.open||B.admin){const b=btn('+',()=>form(null,i));b.setAttribute('aria-label','在「'+f.cols[i]+'」新增貼文');h.append(b)}l.append(h);l.ondragover=e=>{if(drag)e.preventDefault()};l.ondrop=e=>{if(drag){e.preventDefault();place(drag,i,peers(i,drag).length)}}}$('lanes').append(l);return l});
-  L.forEach((p,i)=>ls[f.layout==='cols'?Math.min(p.col,n-1):i%n].append(card(p)));$('lanes').scrollLeft=left;
+  const H=ls.map(()=>0);L.forEach(p=>{let i=f.layout==='cols'?Math.min(p.col,n-1):H.indexOf(Math.min(...H));H[i]+=130+Math.min(240,(p.text.length/17+p.text.split('\n').length)*25)+(p.title?34:0)+(p.img?190:0)+(p.link?64:0)+(/youtu/.test(p.link)?130:0);ls[i].append(card(p))});$('lanes').scrollLeft=left;
 }
 const ro=new ResizeObserver(()=>{if(B&&!drag&&B.conf.layout==='wall'&&Math.max(1,Math.floor(($('wall').clientWidth-32)/290))!==lanesN)draw()});ro.observe($('wall'));
 $('q').oninput=draw;
@@ -164,7 +179,7 @@ $('ef').onsubmit=e=>{e.preventDefault();lock($('save'),async()=>{fail('ee');
 
 /* ---------- 單則與留言 ---------- */
 function show(i){seen=i;$('cn').value=get(sessionStorage,'mrk-wallnick');$('vb').textContent='';const p=B.posts.find(x=>x.id===i);if(!p)return;
-  $('vt').textContent=p.title||p.nick+'的貼文';if(p.img)$('vb').append(pic(p));$('vb').append(el('span','by',p.nick+'，'+when(p.time)));if(p.text)$('vb').append(el('span','full',p.text));if(p.link)$('vb').append(linkBox(p.link));detail();$('view').showModal()}
+  $('vt').textContent=p.title||p.nick+'的貼文';if(p.img)$('vb').append(pic(p));$('vb').append(who(p.nick,when(p.time)));if(p.text)$('vb').append(el('span','full',p.text));if(p.link)$('vb').append(linkBox(p.link));detail();$('view').showModal()}
 function detail(){const p=B.posts.find(x=>x.id===seen);if(!p){$('view').close();return}
   $('ch').hidden=$('coms').hidden=!B.conf.comment;$('cf').hidden=!(B.conf.comment&&(B.conf.open||B.admin));$('coms').textContent='';
   for(const c of p.comments){const d=el('div');d.append(el('span','by',c.nick+'，'+when(c.time)+(c.wait?'，等待審核':'')),el('p','',c.text));if(B.admin&&c.wait)d.append(btn('通過',()=>run('c_ok',{id:c.id})));if(c.mine||B.admin)d.append(btn('刪除',()=>sure('刪除這則留言？',()=>run('c_del',{id:c.id},1))));$('coms').append(d)}
@@ -185,6 +200,6 @@ $('csv').onclick=()=>{const q=x=>{x=String(x);if(/^[=+\-@\t]/.test(x))x="'"+x;re
 
 function route(){const m=/^#b-([A-Z0-9]{10})$/.exec(location.hash);document.querySelectorAll('dialog[open]').forEach(d=>d.close());clearTimeout(timer);B=null;ver='';$('q').value='';id=m?m[1]:'';$('home').hidden=!!m;$('room').hidden=!m;$('room').style.display=m?'flex':'none';
   if(!m){document.title='協作牆';home();return}$('bt').textContent='協作牆';$('bd').textContent='';$('fab').hidden=$('conf').hidden=$('csv').hidden=true;$('lanes').textContent='';$('lanes').append(el('p','none','載入中…'));(async()=>{while(busy)await new Promise(r=>setTimeout(r,100));await pull(1);tick()})()}
-addEventListener('hashchange',route);
+addEventListener('hashchange',route);addEventListener('click',e=>document.querySelectorAll('.act details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
 if(!API){$('home').hidden=false;toast('還沒接上後台')}else route();
 }</script></body></html>

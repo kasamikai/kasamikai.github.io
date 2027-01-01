@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<title>3D 積木建模</title>
+<meta name="claude:search" content="A browser 3D modelling tool in Traditional Chinese. People combine simple solids and holes on a work plane, group them, and export STL, 3MF, OBJ or GLB for 3D printing. Similar to beginner block-based CAD.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="app.css">
+<style>
+#mid{flex:1;display:grid;grid-template-columns:196px minmax(0,1fr) 268px;min-height:0;position:relative}
+#pal{overflow:auto;padding:12px;border-right:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+#pal button{border:1px solid transparent;border-radius:10px;background:var(--sky);padding:4px 2px 7px;cursor:pointer;font-size:14px;touch-action:manipulation}#pal button:hover{border-color:var(--blue)}#pal img{width:58px;height:52px;display:block;margin:auto;object-fit:contain;pointer-events:none}
+#view{position:relative;background:linear-gradient(#f4f8ff,#dfeaff);overflow:hidden}#view canvas{display:block;touch-action:none;outline-offset:-3px}
+#dim{position:absolute;left:0;top:0;background:var(--ink);color:#fff;border-radius:6px;padding:3px 9px;font-size:13px;pointer-events:none;white-space:nowrap}
+#modes{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px}#modes .seg,#modes>.b{background:#fff}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:#f4f8ff;font-weight:700}
+#prop{border-left:1px solid var(--line)}#sw{display:flex;flex-wrap:wrap;gap:6px}#sw button{width:34px;height:34px;border-radius:8px;border:2px solid #0c1a3322;cursor:pointer}#sw [aria-pressed=true]{outline:3px solid var(--blue);outline-offset:1px}
+.al{display:grid;grid-template-columns:42px repeat(3,minmax(0,1fr));gap:5px;align-items:center}.al .b{min-height:36px;padding:0}
+#menu{display:grid;gap:8px}
+@media(max-width:900px){#mid{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#pal{order:2;border:0;border-top:1px solid var(--line);display:flex;overflow-x:auto;padding:8px}#pal button{flex:none;width:76px}#pal img{height:42px}#prop{position:absolute;right:0;bottom:0;left:0;max-height:40%;border:0;border-top:1px solid var(--line);box-shadow:0 -6px 20px #0c1a3322;z-index:3}#prop.none{display:none}#top h1{display:none}}
+</style></head><body>
+<header id="top"><a href="index.html" aria-label="回到 MR.K的數位倉庫">MR.K</a><h1>3D 積木建模</h1>
+<button class="b" id="undo">復原</button><button class="b" id="redo">重做</button><button class="b" id="dup">複製</button><button class="b d" id="del">刪除</button><button class="b" id="group">組合</button><button class="b" id="ungroup">解散</button><button class="b" id="align">對齊</button><span class="sp"></span><button class="b" id="files">檔案</button><button class="b" id="show">送到展示間</button><button class="b p" id="exp">匯出</button></header>
+<main id="mid"><div id="pal" role="group" aria-label="加入形狀"></div>
+<div id="view"><div id="modes"><div class="seg" role="group" aria-label="操作方式"><button class="b" data-m="translate" aria-pressed="true">移動</button><button class="b" data-m="rotate" aria-pressed="false">旋轉</button><button class="b" data-m="scale" aria-pressed="false">縮放</button></div><button class="b" id="fit">看全部</button><button class="b" id="topv">俯視</button></div><div id="dim" hidden></div><div id="load">正在準備 3D 引擎…</div></div>
+<aside id="prop" class="side none"></aside></main>
+
+<dialog id="dx" aria-labelledby="dxh"><div><h2 id="dxh">匯出作品</h2><label for="nm">作品名稱<input id="nm" maxlength="40"></label><label class="ck" for="only"><input type="checkbox" id="only">只匯出選取的物件</label>
+<button class="b p" data-x="stl">STL，3D 列印最通用</button><button class="b" data-x="3mf">3MF，保留分件和顏色</button><button class="b" data-x="obj">OBJ，給其他 3D 軟體</button><button class="b" data-x="glb">GLB，給網頁和遊戲</button><p class="tip">單位是毫米。還沒組合的「洞」不會輸出。</p><button class="b" data-close>關閉</button></div></dialog>
+<dialog id="df" aria-labelledby="dfh"><div><h2 id="dfh">檔案</h2><p class="tip">作品會自動存在這個瀏覽器。換電腦或清除瀏覽紀錄前，請存成檔案。</p><button class="b p" id="savef">存成作品檔</button><button class="b" id="openf">開啟作品檔</button><button class="b" id="impf">匯入 STL 或 SVG</button><label for="plate">工作板大小<select id="plate"><option value="100">100 mm</option><option value="200">200 mm</option><option value="220">220 mm</option><option value="256">256 mm</option><option value="270">270 mm</option><option value="300">300 mm</option></select></label><label for="snap">移動間距<select id="snap"><option>0.1</option><option>0.5</option><option>1</option><option>2</option><option>5</option></select></label><button class="b d" id="newf">清空，重新開始</button><button class="b" data-close>關閉</button></div></dialog>
+<dialog id="da" aria-labelledby="dah"><div><h2 id="dah">對齊選取的物件</h2><div id="als" style="display:grid;gap:8px"></div><button class="b" data-close>關閉</button></div></dialog>
+<input type="file" id="fo" accept=".mrk3d,.json" hidden><input type="file" id="fi" accept=".stl,.svg" hidden>
+
+<script type="module">
+import * as T from './lib/three-kit.js';
+import Module from './lib/manifold.js';
+import {$,el,toast,save,store,fileName} from './kit.js';
+import {contours,simplify,area} from './trace.js';
+const wasm=await Module({locateFile:()=>new URL('./lib/manifold.wasm',import.meta.url).href});wasm.setup();
+const {Manifold,CrossSection,Mesh}=wasm,V=(x,y,z)=>new T.Vector3(x,y,z),TAU=Math.PI*2;
+const COL=['#1f62f2','#2fd3cb','#ff7a45','#ffc93c','#e5484d','#8b5cf6','#3aa657','#f2f4f8','#8a94a6','#1b2436','#b9814f','#ff9ec4'];
+
+/* ---------- 形狀。全部先做成長寬高各 1 的單位形狀 ---------- */
+const poly=(n,r=1,o=0)=>Array.from({length:n},(_,i)=>[r*Math.cos(TAU*i/n+o),r*Math.sin(TAU*i/n+o)]);
+const ext=(P,h=1)=>new CrossSection(Array.isArray(P[0][0])?P:[P],'EvenOdd').extrude(h);
+function textLoops(s,bold,serif){
+  const lines=String(s||' ').split('\n').slice(0,4),px=150,c=el('canvas'),g=c.getContext('2d',{willReadFrequently:true}),f=`${bold?900:400} ${px}px ${serif?'"Noto Serif TC","PMingLiU","Songti TC",serif':'"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif'}`;
+  g.font=f;const w=Math.min(3200,Math.ceil(Math.max(...lines.map(l=>g.measureText(l).width),20))+40),h=Math.ceil(lines.length*px*1.25+50);c.width=w;c.height=h;g.font=f;g.textAlign='center';g.textBaseline='middle';lines.forEach((l,i)=>g.fillText(l,w/2,25+px*1.25*(i+.5)));
+  const d=g.getImageData(0,0,w,h).data,a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=d[i*4+3]/255;
+  return contours(a,w,h).filter(L=>Math.abs(area(L))>12).map(L=>simplify(L,.35).map(([x,y])=>[x,-y]))}
+const gear=(n,d)=>{const P=[],r=1-d;for(let i=0;i<n;i++)for(const[a,q]of[[-.27,r],[-.14,1],[.14,1],[.27,r]])P.push([q*Math.cos(TAU*(i+a)/n),q*Math.sin(TAU*(i+a)/n)]);return P};
+const K={
+ box:{n:'方塊',s:[20,20,20],f:()=>Manifold.cube([1,1,1])},
+ cyl:{n:'圓柱',s:[20,20,20],a:{sides:[64,'邊數',3,96,1]},f:a=>Manifold.cylinder(1,1,1,a.sides)},
+ sphere:{n:'球',s:[20,20,20],f:()=>Manifold.sphere(1,64)},
+ cone:{n:'圓錐',s:[20,20,20],a:{top:[0,'頂面大小 %',0,100,5],sides:[64,'邊數',3,96,1]},f:a=>Manifold.cylinder(1,1,a.top/100,a.sides)},
+ pyr:{n:'金字塔',s:[20,20,20],f:()=>Manifold.cylinder(1,1,0,4).rotate([0,0,45])},
+ roof:{n:'屋頂',s:[20,20,20],f:()=>ext([[-1,0],[1,0],[0,1]]).rotate([90,0,0])},
+ wedge:{n:'斜坡',s:[20,20,20],f:()=>ext([[0,0],[1,0],[0,1]]).rotate([90,0,0])},
+ round:{n:'圓角塊',s:[30,20,8],a:{r:[25,'圓角 %',2,50,1]},by:1,f:(a,z)=>{const w=Math.abs(z[0]),h=Math.abs(z[1]),r=Math.min(w,h)*a.r/100,P=[];[[w-r,h-r],[r,h-r],[r,r],[w-r,r]].forEach(([x,y],q)=>{for(let i=0;i<=16;i++){const t=(q+i/16)*Math.PI/2;P.push([x+r*Math.cos(t),y+r*Math.sin(t)])}});return ext(P)}},
+ tube:{n:'圓管',s:[20,20,20],a:{wall:[25,'管壁 %',3,95,1],sides:[64,'邊數',3,96,1]},f:a=>ext([poly(a.sides),poly(a.sides,1-a.wall/100)])},
+ torus:{n:'圓環',s:[24,24,6],a:{wall:[25,'粗細 %',5,48,1]},f:a=>new CrossSection([poly(32,a.wall/100).map(([x,y])=>[x+1-a.wall/100,y])],'EvenOdd').revolve(72)},
+ half:{n:'半球',s:[20,20,10],f:()=>Manifold.sphere(1,64).trimByPlane([0,0,1],0)},
+ hex:{n:'六角柱',s:[20,17.32,10],f:()=>ext(poly(6))},
+ star:{n:'星星',s:[24,23,5],a:{n:[5,'角數',3,20,1],in:[45,'內凹 %',15,90,1]},f:a=>{const o=poly(a.n,1,Math.PI/2),i=poly(a.n,a.in/100,Math.PI/2+Math.PI/a.n);return ext(o.flatMap((p,k)=>[p,i[k]]))}},
+ heart:{n:'愛心',s:[24,22,5],f:()=>ext(Array.from({length:80},(_,i)=>{const t=-TAU*i/80;return[16*Math.sin(t)**3,13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)]}))},
+ gear:{n:'齒輪',s:[30,30,6],a:{n:[14,'齒數',6,48,1],d:[18,'齒深 %',5,40,1],hole:[25,'軸孔 %',0,70,1]},f:a=>ext(a.hole?[gear(a.n,a.d/100),poly(48,a.hole/100)]:[gear(a.n,a.d/100)])},
+ text:{n:'文字',s:null,a:{t:['文字','內容','text'],bold:[true,'粗體','check'],serif:[false,'明體','check']},f:a=>{const L=textLoops(a.t,a.bold,a.serif);if(!L.length)throw Error('沒有可用的文字');return ext(L)}}
+};
+const ofMesh=(v,t)=>{const m=new Mesh({numProp:3,vertProperties:v,triVerts:t});m.merge();return Manifold.ofMesh(m)};
+const dims=m=>{const b=m.boundingBox();return{s:b.max.map((x,i)=>x-b.min[i]),c:b.max.map((x,i)=>(x+b.min[i])/2)}};
+const unit=m=>{const{s,c}=dims(m);return m.translate(c.map(x=>-x)).scale(s.map(x=>1/(x||1)))};
+function toGeo(m){const g=m.getMesh(),p=new Float32Array(g.triVerts.length*3),n=g.numProp;g.triVerts.forEach((v,i)=>{p[i*3]=g.vertProperties[v*n];p[i*3+1]=g.vertProperties[v*n+1];p[i*3+2]=g.vertProperties[v*n+2]});const b=new T.BufferGeometry();b.setAttribute('position',new T.BufferAttribute(p,3));return b}
+/* 外觀用平滑法線要在實際比例下計算 */
+function shade(g,s){const k=g.clone().scale(...s.map(x=>Math.abs(x)||1)),c=T.toCreasedNormals(k,.6),n=c.attributes.normal,o=new T.BufferGeometry();o.setAttribute('position',g.attributes.position);const a=new Float32Array(n.count*3),v=V();for(let i=0;i<n.count;i++){v.fromBufferAttribute(n,i).multiply(V(...s.map(x=>Math.abs(x)||1))).normalize();a.set([v.x,v.y,v.z],i*3)}o.setAttribute('normal',new T.BufferAttribute(a,3));return o}
+const cache=new Map;
+const mat=o=>new T.Matrix4().compose(V(...o.pos),new T.Quaternion(...o.rot),V(...o.size));
+const world=o=>{const m=solid(o).m;if(!m)throw Error('「'+o.name+'」有破面，不能組合');return m.transform([...mat(o).elements])};
+function solid(o){const key=o.kids?'g'+o.key:o.src?'s'+o.key:o.kind+JSON.stringify(o.args)+(K[o.kind].by?(Math.abs(o.size[0])/Math.abs(o.size[1])).toFixed(4):'');let c=cache.get(key);if(c)return c;
+  if(o.kids)c={m:unit(bake(o.kids))};else if(o.src){try{c={m:ofMesh(o.src.v,o.src.t)}}catch{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(o.src.v,3));g.setIndex(new T.BufferAttribute(o.src.t,1));c={m:null,g:g.toNonIndexed()}}}else c={m:unit(K[o.kind].f(o.args,o.size))};
+  if(!c.g)c.g=toGeo(c.m);cache.set(key,c);return c}
+function bake(L){const a=L.filter(o=>!o.hole).map(world),h=L.filter(o=>o.hole).map(world);if(!a.length)return Manifold.union(h);let m=a.length>1?Manifold.union(a):a[0];if(h.length)m=m.subtract(h.length>1?Manifold.union(h):h[0]);return m}
+
+/* ---------- 場景 ---------- */
+const view=$('view'),R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;view.prepend(R.domElement);R.domElement.tabIndex=0;R.domElement.setAttribute('aria-label','3D 工作區');
+const scene=new T.Scene,cam=new T.PerspectiveCamera(40,1,.5,6000);cam.up.set(0,0,1);cam.position.set(95,-150,110);
+scene.add(new T.HemisphereLight(0xffffff,0xb8c8e8,1.9));const sun=new T.DirectionalLight(0xffffff,2.3);sun.position.set(-120,-160,260);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-170,right:170,top:170,bottom:-170,near:10,far:700});sun.shadow.bias=-.0006;scene.add(sun);
+const orbit=new T.OrbitControls(cam,R.domElement);orbit.target.set(0,0,8);orbit.maxPolarAngle=Math.PI*.95;orbit.maxDistance=1800;orbit.minDistance=8;orbit.update();
+const tc=new T.TransformControls(cam,R.domElement);tc.setSize(.8);for(const k of['gizmo','picker']){const q=tc._gizmo?.[k]?.translate;q?.children.filter(x=>/^(XYZ|XY|YZ|XZ)$/.test(x.name)).forEach(x=>q.remove(x))} // 中央留給直接拖曳
+tc.setSpace('world');scene.add(tc.getHelper());const pivot=new T.Object3D;scene.add(pivot);
+let floor=null;const things=new T.Group;scene.add(things);
+function plate(n){if(floor)scene.remove(floor);floor=new T.Group;const p=new T.Mesh(new T.PlaneGeometry(n,n),new T.MeshLambertMaterial({color:0xffffff}));p.receiveShadow=true;p.position.z=-.06;floor.add(p);const u=new T.Mesh(new T.PlaneGeometry(n,n),new T.MeshBasicMaterial({color:0xc9dbff,side:T.BackSide,transparent:true,opacity:.5}));u.position.z=-.07;floor.add(u);
+  for(const[s,c]of[[n<=100?2:5,0xdbe7ff],[n<=100?10:20,0x9dbdff]]){const a=[];for(let i=0;i<=n+.01;i+=s){const k=i-n/2;a.push(k,-n/2,0,k,n/2,0,-n/2,k,0,n/2,k,0)}a.push(n/2,-n/2,0,n/2,n/2,0,-n/2,n/2,0,n/2,n/2,0);const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(a,3));const l=new T.LineSegments(g,new T.LineBasicMaterial({color:c}));l.position.z=s>5?.03:.01;floor.add(l)}scene.add(floor)}
+let dirty=true;const ask=()=>dirty=true;orbit.addEventListener('change',ask);
+function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();ask()}const ro=new ResizeObserver(size);ro.observe(view);
+function loop(){requestAnimationFrame(loop);if(dirty){dirty=false;R.render(scene,cam);label()}}
+
+/* ---------- 作品狀態與復原 ---------- */
+let S=[],sel=new Set,past=[],future=[],name='我的作品',seq=1,snap=1,plateN=200,meshes=new Map;
+const uid=()=>'o'+Date.now().toString(36)+(seq++);const picked=()=>S.filter(o=>sel.has(o.id));
+const clone=o=>({...o,size:[...o.size],pos:[...o.pos],rot:[...o.rot],args:{...o.args}});
+const mark=()=>{past.push(S.map(clone));if(past.length>80)past.shift();future=[]};
+let st=0;const keep=()=>{clearTimeout(st);st=setTimeout(()=>store.set('modeler',{S,name,snap,plateN}).catch(()=>{}),400)};
+function step(a,b){if(!a.length)return;b.push(S.map(clone));S=a.pop();sel=new Set([...sel].filter(i=>S.some(o=>o.id===i)));sync()}
+const hatch=(()=>{const c=el('canvas');c.width=c.height=16;const g=c.getContext('2d');g.fillStyle='#c4ccd8';g.fillRect(0,0,16,16);g.strokeStyle='#7f8a9c';g.lineWidth=4;for(const k of[-16,0,16]){g.beginPath();g.moveTo(k,16);g.lineTo(k+16,0);g.stroke()}const t=new T.CanvasTexture(c);return t})();
+function paint(o){let m=meshes.get(o.id);const s=solid(o),key=[...o.size].map(x=>Math.abs(x).toFixed(1)).join();if(!m){m=new T.Mesh;m.userData.id=o.id;meshes.set(o.id,m);things.add(m);m.castShadow=m.receiveShadow=true}
+  if(m.userData.g!==s.g||m.userData.k!==key){m.geometry.dispose();m.geometry=shade(s.g,o.size);m.userData.g=s.g;m.userData.k=key}
+  const on=sel.has(o.id),mk=o.color+o.hole+on+(s.m?'':'x');if(m.userData.mk!==mk){m.material=new T.MeshStandardMaterial({color:o.hole?0x9aa6b8:o.color,roughness:.55,transparent:!!o.hole,opacity:o.hole?.45:1,side:s.m?T.FrontSide:T.DoubleSide,emissive:on?0x1f62f2:0,emissiveIntensity:on?.16:0,depthWrite:!o.hole});m.userData.mk=mk;m.castShadow=!o.hole}
+  place(o)}
+const place=o=>{const m=meshes.get(o.id);m.position.set(...o.pos);m.quaternion.set(...o.rot);m.scale.set(...o.size);m.updateMatrixWorld()};
+const outline=new T.Box3Helper(new T.Box3,0x1f62f2);outline.visible=false;scene.add(outline);
+const bbox=L=>{const b=new T.Box3;for(const o of L)b.union(new T.Box3().setFromObject(meshes.get(o.id),true));return b};
+function sync(panelToo=true){const ids=new Set(S.map(o=>o.id));for(const[i,m]of meshes)if(!ids.has(i)){things.remove(m);m.geometry.dispose();meshes.delete(i)}S.forEach(paint);focusUI(panelToo);keep();ask()}
+function focusUI(p=true){const L=picked();outline.visible=!!L.length;if(L.length){outline.box.copy(bbox(L));arm()}else tc.detach();
+  $('undo').disabled=!past.length;$('redo').disabled=!future.length;$('dup').disabled=$('del').disabled=!L.length;$('group').disabled=L.length<2;$('ungroup').disabled=!L.some(o=>o.kids);$('align').disabled=L.length<2;if(p)panel()}
+function arm(){const L=picked();pivot.scale.set(1,1,1);if(L.length===1){pivot.position.set(...L[0].pos);pivot.quaternion.set(...L[0].rot)}else{outline.box.getCenter(pivot.position);pivot.quaternion.identity()}pivot.updateMatrixWorld();tc.setSpace(tc.mode==='scale'?'local':'world');tc.attach(pivot)}
+function label(){const d=$('dim');if(!outline.visible){d.hidden=true;return}const b=outline.box,s=b.getSize(V()),c=b.getCenter(V());c.z=b.max.z;c.project(cam);d.hidden=c.z>1;const f=x=>+x.toFixed(1);d.textContent=`${f(s.x)} × ${f(s.y)} × ${f(s.z)} mm`;const w=view.clientWidth,h=view.clientHeight;d.style.transform=`translate(${Math.min(w-150,Math.max(4,(c.x+1)/2*w-60))}px,${Math.min(h-30,Math.max(60,(1-c.y)/2*h-48))}px)`}
+function make(kind,args={},over={}){const k=K[kind],a={};for(const i in k.a||{})a[i]=args[i]??k.a[i][0];const o={id:uid(),kind,args:a,size:k.s?[...k.s]:[1,1,1],pos:[0,0,0],rot:[0,0,0,1],color:COL[0],hole:false,name:k.n,...over};if(!k.s&&!over.size){o.size=natural(o,14);}o.pos=over.pos||[0,0,Math.abs(o.size[2])/2];return o}
+function natural(o,h){const{s}=dims(K.text.f(o.args));const lines=String(o.args.t).split('\n').length,k=h*lines/s[1];return[+(s[0]*k).toFixed(2),+(h*lines).toFixed(2),o.size[2]>1?o.size[2]:4]}
+function add(o){mark();const t=orbit.target;let x=Math.round(t.x/5)*5,y=Math.round(t.y/5)*5,n=0;while(n++<40&&S.some(q=>Math.hypot(q.pos[0]-x,q.pos[1]-y)<8)){x+=10;if(n%5===0){x-=50;y-=12}}o.pos=[x,y,Math.abs(o.size[2])/2];S=[...S,o];sel=new Set([o.id]);sync()}
+
+/* ---------- 滑鼠與觸控 ---------- */
+const ray=new T.Raycaster,ptr=new T.Vector2;const aim=e=>{const r=R.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(ptr,cam)};
+let drag=null,down=null,start=null;
+const onGizmo=e=>{if(!tc.object)return false;if(e.pointerType==='mouse')return tc.axis!==null;try{return ray.intersectObject(tc._gizmo.picker[tc.mode],true).length>0}catch{return tc.axis!==null}};
+view.addEventListener('pointerdown',e=>{if(e.target!==R.domElement||!e.isPrimary)return;aim(e);down=[e.clientX,e.clientY];if(onGizmo(e)||e.button)return;
+  const h=ray.intersectObjects([...meshes.values()],false)[0];if(!h)return;const id=h.object.userData.id;down=null;
+  if(e.shiftKey||e.ctrlKey||e.metaKey||multi){sel.has(id)?sel.delete(id):sel.add(id);S.forEach(paint);focusUI();ask();orbit.enabled=false;drag={none:1};return}
+  if(!sel.has(id)){sel=new Set([id]);S.forEach(paint);focusUI();ask()}
+  orbit.enabled=false;const pl=new T.Plane(V(0,0,1),-h.point.z);drag={pl,from:h.point.clone(),base:picked().map(clone),moved:false}},true);
+addEventListener('pointermove',e=>{if(!drag||drag.none||!e.isPrimary)return;aim(e);const p=ray.ray.intersectPlane(drag.pl,V());if(!p)return;const q=x=>Math.round(x/snap)*snap,dx=q(p.x-drag.from.x),dy=q(p.y-drag.from.y);if(!drag.moved){if(!dx&&!dy)return;drag.moved=true;mark()}drag.base.forEach(b=>{const o=S.find(x=>x.id===b.id);o.pos=[b.pos[0]+dx,b.pos[1]+dy,b.pos[2]];place(o)});outline.box.copy(bbox(picked()));arm();ask()});
+const up=e=>{if(drag){const m=drag.moved;drag=null;orbit.enabled=true;if(m){panel();keep()}return}if(down&&e.type==='pointerup'&&e.target===R.domElement&&!tc.dragging&&!start&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5&&!e.button&&!onGizmoUp){sel.clear();S.forEach(paint);focusUI();ask()}down=null;onGizmoUp=false};let onGizmoUp=false,multi=false;
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+const lowest=o=>{const m=mat(o).elements;return o.pos[2]-(Math.abs(m[2])+Math.abs(m[6])+Math.abs(m[10]))/2};
+tc.addEventListener('change',ask);
+tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;if(e.value){onGizmoUp=true;mark();start={base:picked().map(clone),inv:pivot.matrixWorld.clone().invert()}}else{start=null;panel();arm();keep();ask()}});
+tc.addEventListener('objectChange',()=>{if(!start)return;const B=start.base;
+  if(tc.mode==='scale'){if(B.length===1){const b=B[0],o=S.find(x=>x.id===b.id);o.size=b.size.map((x,i)=>{const k=Math.max(.001,Math.abs(pivot.scale.getComponent(i)));return Math.sign(x)*Math.max(.1,Math.abs(k-1)<1e-4?Math.abs(x):Math.round(Math.abs(x)*k/snap)*snap||snap)});o.pos=[...b.pos];o.pos[2]+=lowest(b)-lowest(o);paint(o);outline.box.copy(bbox([o]));ask();return}
+    const s=pivot.scale,k=[s.x,s.y,s.z].reduce((a,b)=>Math.abs(b-1)>Math.abs(a-1)?b:a),f=Math.max(.01,Math.abs(k)),c=pivot.position;B.forEach(b=>{const o=S.find(x=>x.id===b.id);o.size=b.size.map(x=>x*f);o.pos=b.pos.map((x,i)=>c.getComponent(i)+(x-c.getComponent(i))*f);paint(o)})}
+  else{pivot.updateMatrixWorld();const D=pivot.matrixWorld.clone().multiply(start.inv),q=new T.Quaternion().setFromRotationMatrix(D);B.forEach(b=>{const o=S.find(x=>x.id===b.id);o.pos=V(...b.pos).applyMatrix4(D).toArray();o.rot=q.clone().multiply(new T.Quaternion(...b.rot)).normalize().toArray();place(o)})}
+  outline.box.copy(bbox(picked()));ask()});
+const setSnap=n=>{snap=n;tc.setTranslationSnap(n);tc.setRotationSnap(Math.PI/12);$('snap').value=String(n)};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{tc.setMode(b.dataset.m);document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(sel.size)arm();ask()});
+
+/* ---------- 指令 ---------- */
+const change=f=>{mark();picked().forEach(f);sync()};
+function dup(){if(!sel.size)return;mark();const L=picked().map(o=>({...clone(o),id:uid(),pos:[o.pos[0]+10,o.pos[1]-10,o.pos[2]]}));S=[...S,...L];sel=new Set(L.map(o=>o.id));sync()}
+function del(){if(!sel.size)return;mark();S=S.filter(o=>!sel.has(o.id));sel.clear();sync()}
+function group(){const L=picked();if(L.length<2)return;try{const m=bake(L);if(m.isEmpty())return toast('挖完就什麼都不剩了，請調整洞的位置');const{s,c}=dims(m),f=L.find(o=>!o.hole);mark();const o={id:uid(),key:uid(),kind:'group',args:{},kids:L.map(clone),g0:{pos:c,size:s},size:s,pos:c,rot:[0,0,0,1],color:f?f.color:COL[8],hole:!f,name:'組合'};S=[...S.filter(x=>!sel.has(x.id)),o];sel=new Set([o.id]);sync()}catch(e){toast(e.message||'這些物件無法組合')}}
+function ungroup(){const L=picked().filter(o=>o.kids);if(!L.length)return;mark();const out=[];for(const g of L){const D=mat(g).multiply(new T.Matrix4().compose(V(...g.g0.pos),new T.Quaternion,V(...g.g0.size)).invert());for(const k of g.kids){const p=V(),q=new T.Quaternion,s=V();D.clone().multiply(mat(k)).decompose(p,q,s);out.push({...clone(k),id:uid(),pos:p.toArray(),rot:q.toArray(),size:s.toArray(),hole:g.hole||k.hole})}}S=[...S.filter(o=>!L.includes(o)),...out];sel=new Set(out.map(o=>o.id));sync()}
+function ground(){change(o=>{o.pos[2]-=new T.Box3().setFromObject(meshes.get(o.id),true).min.z})}
+function mirror(ax){const c=outline.box.getCenter(V());change(o=>{const q=o.rot;o.rot=ax===0?[q[0],-q[1],-q[2],q[3]]:ax===1?[-q[0],q[1],-q[2],q[3]]:[-q[0],-q[1],q[2],q[3]];o.size[ax]*=-1;o.pos[ax]=2*c.getComponent(ax)-o.pos[ax]})}
+function alignTo(ax,w){const b=outline.box.clone(),t=[b.min,b.getCenter(V()),b.max][w].getComponent(ax);change(o=>{const k=new T.Box3().setFromObject(meshes.get(o.id),true);o.pos[ax]+=t-[k.min,k.getCenter(V()),k.max][w].getComponent(ax)})}
+['左右','前後','高低'].forEach((t,ax)=>{const r=el('div','al');r.append(el('span','',t));[['靠左','置中','靠右'],['靠前','置中','靠後'],['靠下','置中','靠上']][ax].forEach((n,w)=>{const b=el('button','b',n);b.onclick=()=>alignTo(ax,w);r.append(b)});$('als').append(r)});
+function fit(top){const b=S.length?bbox(S):new T.Box3(V(-40,-40,0),V(40,40,20)),c=b.getCenter(V()),r=Math.max(25,b.getSize(V()).length()/2),d=r/Math.sin(cam.fov*Math.PI/360)*(cam.aspect<1?1.1/cam.aspect:1.1),n=top?V(0,-.001,1):V(.5,-.75,.55);orbit.target.copy(c);cam.position.copy(c).addScaledVector(n.normalize(),d);orbit.update();ask()}
+$('undo').onclick=()=>step(past,future);$('redo').onclick=()=>step(future,past);$('dup').onclick=dup;$('del').onclick=del;$('group').onclick=group;$('ungroup').onclick=ungroup;$('align').onclick=()=>$('da').showModal();$('fit').onclick=()=>fit();$('topv').onclick=()=>fit(1);$('files').onclick=()=>$('df').showModal();$('exp').onclick=()=>{$('nm').value=name;$('only').checked=false;$('only').disabled=!sel.size;$('dx').showModal()};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;let f;
+  if(c)f={z:()=>e.shiftKey?step(future,past):step(past,future),y:()=>step(future,past),d:dup,g:()=>e.shiftKey?ungroup():group(),a:()=>{sel=new Set(S.map(o=>o.id));sync()},s:()=>{$('df').showModal()}}[k];
+  else if(k.startsWith('arrow')&&sel.size){const d={arrowleft:[-snap,0],arrowright:[snap,0],arrowup:[0,snap],arrowdown:[0,-snap]}[k];f=()=>change(o=>{if(e.shiftKey)o.pos[2]+=d[1]||d[0];else{o.pos[0]+=d[0];o.pos[1]+=d[1]}})}
+  else f={delete:del,backspace:del,escape:()=>{sel.clear();sync()},h:()=>sel.size&&change(o=>o.hole=true),s:()=>sel.size&&change(o=>o.hole=false),d:()=>sel.size&&ground(),f:()=>fit()}[k];if(f){e.preventDefault();f()}});
+
+/* ---------- 屬性面板 ---------- */
+function num(l,v,f,o={}){const b=el('label','',l),i=el('input');i.type='number';i.step=o.step||'any';i.value=+(+v).toFixed(2);if(o.min!=null)i.min=o.min;i.inputMode='decimal';i.onchange=()=>{const n=parseFloat(i.value);if(isFinite(n))f(n);else panel()};b.append(i);return b}
+function panel(){const P=$('prop'),L=picked(),o=L[0],y=P.scrollTop;P.textContent='';P.classList.toggle('none',!L.length);
+  if(!o){P.append(el('h2','','怎麼開始'));for(const t of['點左邊的形狀加入工作板，拖曳移動位置。','按住 Shift 點選可以一次選多個。手機請按「多選」。','把形狀改成「洞」，和實心物件一起選取後按「組合」，就會挖空。','空白處拖曳可以旋轉視角，滾輪縮放，右鍵平移。'])P.append(el('p','tip',t));multiBtn(P);return}
+  P.append(el('h2','',L.length>1?'已選 '+L.length+' 個物件':o.name));const t=el('div','r2');[['實心',false],['洞',true]].forEach(([n,h])=>{const b=el('button','b',n);b.setAttribute('aria-pressed',L.every(x=>!!x.hole===h));b.onclick=()=>change(x=>x.hole=h);t.append(b)});P.append(t);
+  const s=el('div');s.id='sw';COL.forEach(c=>{const b=el('button');b.style.background=c;b.setAttribute('aria-label','顏色 '+c);b.setAttribute('aria-pressed',L.every(x=>x.color===c));b.onclick=()=>change(x=>{x.color=c;x.hole=false});s.append(b)});const ci=el('input');ci.type='color';ci.value=o.color;ci.setAttribute('aria-label','自訂顏色');ci.onchange=()=>change(x=>x.color=ci.value);s.append(ci);P.append(s);
+  if(L.length===1){for(const k in K[o.kind]?.a||{}){const[d,n,a,b,c]=K[o.kind].a[k];let w;
+      if(a==='text'){w=el('label','',n);const i=el('textarea');i.rows=2;i.value=o.args[k];i.maxLength=40;i.onchange=()=>{if(!i.value.trim())return panel();change(x=>{x.args={...x.args,[k]:i.value};const z=x.size,l=q=>String(q).split('\n').length,h=Math.abs(z[1])/l(o._t??i.defaultValue);x.size=natural(x,h);x.size[2]=z[2]})};w.append(i)}
+      else if(a==='check'){w=el('label','ck');const i=el('input');i.type='checkbox';i.checked=o.args[k];i.onchange=()=>change(x=>x.args={...x.args,[k]:i.checked});w.append(i,n)}
+      else{w=el('label','',n+'：'+o.args[k]);const i=el('input');i.type='range';i.min=a;i.max=b;i.step=c;i.value=o.args[k];i.oninput=()=>w.firstChild.textContent=n+'：'+i.value;i.onchange=()=>change(x=>x.args={...x.args,[k]:+i.value});w.append(i)}P.append(w)}
+    P.append(el('h2','','尺寸 mm'));let r=el('div','r3');['長','寬','高'].forEach((n,i)=>r.append(num(n,Math.abs(o.size[i]),v=>change(x=>{const b=lowest(x);x.size[i]=Math.sign(x.size[i])*Math.max(.1,Math.min(1000,Math.abs(v)));x.pos[2]+=b-lowest(x)}),{min:.1})));P.append(r);
+    const b=bbox([o]);P.append(el('h2','','位置 mm'));r=el('div','r3');[['左右',0],['前後',1],['離地',2]].forEach(([n,i])=>r.append(num(n,i<2?o.pos[i]:b.min.z,v=>change(x=>x.pos[i]+=v-(i<2?x.pos[i]:b.min.z)))));P.append(r);
+    const E=new T.Euler().setFromQuaternion(new T.Quaternion(...o.rot),'ZYX'),d=[E.x,E.y,E.z].map(x=>Math.round(x*18000/Math.PI)/100);P.append(el('h2','','角度'));r=el('div','r3');['X','Y','Z'].forEach((n,i)=>r.append(num(n,d[i],v=>{d[i]=v;change(x=>x.rot=new T.Quaternion().setFromEuler(new T.Euler(...d.map(q=>q*Math.PI/180),'ZYX')).toArray())})));P.append(r)}
+  const a=el('div','r');for(const[n,f]of[['貼到地面',ground],['左右鏡射',()=>mirror(0)],['前後鏡射',()=>mirror(1)],['上下鏡射',()=>mirror(2)]]){const b=el('button','b',n);b.onclick=f;a.append(b)}P.append(a);multiBtn(P);P.scrollTop=y}
+function multiBtn(P){const b=el('button','b','多選');b.setAttribute('aria-pressed',multi);b.onclick=()=>{multi=!multi;b.setAttribute('aria-pressed',multi)};P.append(b)}
+
+/* ---------- 匯入匯出 ---------- */
+const tris=o=>{let g,f=false;const s=solid(o);if(s.m)g=toGeo(world(o));else{g=s.g.clone().applyMatrix4(mat(o));f=mat(o).determinant()<0}const p=g.attributes.position.array;if(f)for(let i=0;i<p.length;i+=9)for(let k=0;k<3;k++){const t=p[i+3+k];p[i+3+k]=p[i+6+k];p[i+6+k]=t}return p};
+const outList=only=>S.filter(o=>!o.hole&&(!only||sel.has(o.id)));
+function stl(L){let P;const ok=L.every(o=>solid(o).m);if(ok)P=[toGeo(bake(L)).attributes.position.array];else P=L.map(tris);const n=P.reduce((a,p)=>a+p.length/9,0),b=new DataView(new ArrayBuffer(84+n*50));b.setUint32(80,n,true);let k=84;for(const p of P)for(let i=0;i<p.length;i+=9){const u=V(p[i+3]-p[i],p[i+4]-p[i+1],p[i+5]-p[i+2]).cross(V(p[i+6]-p[i],p[i+7]-p[i+1],p[i+8]-p[i+2])).normalize();for(const x of[u.x,u.y,u.z,...p.subarray(i,i+9)]){b.setFloat32(k,x,true);k+=4}k+=2}return b.buffer}
+const idx=p=>{const M=new Map,v=[],t=[];for(let i=0;i<p.length;i+=3){const k=p[i].toFixed(4)+' '+p[i+1].toFixed(4)+' '+p[i+2].toFixed(4);let j=M.get(k);if(j==null){j=v.length;M.set(k,j);v.push(k)}t.push(j)}const f=[];for(let i=0;i<t.length;i+=3)if(t[i]!==t[i+1]&&t[i+1]!==t[i+2]&&t[i]!==t[i+2])f.push([t[i],t[i+1],t[i+2]]);return{v,f}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mf(L){const cs=[...new Set(L.map(o=>o.color))];const b=bbox(L),dx=-b.min.x,dy=-b.min.y,dz=-b.min.z;let r='',it='';L.forEach((o,i)=>{const{v,f}=idx(tris(o));r+=`<object id="${i+2}" type="model" name="${esc(o.name)}" pid="1" pindex="${cs.indexOf(o.color)}"><mesh><vertices>${v.map(k=>{const q=k.split(' ');return`<vertex x="${q[0]}" y="${q[1]}" z="${q[2]}"/>`}).join('')}</vertices><triangles>${f.map(q=>`<triangle v1="${q[0]}" v2="${q[1]}" v3="${q[2]}"/>`).join('')}</triangles></mesh></object>`;it+=`<item objectid="${i+2}" transform="1 0 0 0 1 0 0 0 1 ${dx.toFixed(3)} ${dy.toFixed(3)} ${dz.toFixed(3)}"/>`});
+  const x='<?xml version="1.0" encoding="UTF-8"?>\n';return T.zipSync({'[Content_Types].xml':T.strToU8(x+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'),'_rels/.rels':T.strToU8(x+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'),'3D/3dmodel.model':T.strToU8(x+`<model unit="millimeter" xml:lang="zh-TW" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">${esc(name)}</metadata><resources><basematerials id="1">${cs.map(c=>`<base name="${c}" displaycolor="${c.toUpperCase()}FF"/>`).join('')}</basematerials>${r}</resources><build>${it}</build></model>`)})}
+function obj(L){let s='# mm\n',n=1;L.forEach((o,i)=>{const{v,f}=idx(tris(o));s+='o '+(i+1)+'_'+fileName(o.name)+'\n'+v.map(k=>'v '+k).join('\n')+'\n'+f.map(q=>'f '+q.map(x=>x+n).join(' ')).join('\n')+'\n';n+=v.length});return s}
+async function glb(L){const g=new T.Group;for(const o of L){const b=new T.BufferGeometry;b.setAttribute('position',new T.BufferAttribute(tris(o).slice(),3));b.rotateX(-Math.PI/2).scale(.001,.001,.001);const c=T.toCreasedNormals(b,.6),m=new T.Mesh(c,new T.MeshStandardMaterial({color:o.color,roughness:.55}));m.name=o.name;g.add(m)}return new T.GLTFExporter().parseAsync(g,{binary:true})}
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{name=$('nm').value.trim()||'我的作品';keep();const L=outList($('only').checked),t=b.dataset.x;if(!L.length)return toast('沒有可以匯出的實心物件');try{save(t==='stl'?stl(L):t==='3mf'?mf(L):t==='obj'?obj(L):await glb(L),fileName(name)+'.'+t);$('dx').close();toast('已匯出 '+t.toUpperCase())}catch(e){toast('匯出失敗：'+e.message)}});
+$('show').onclick=async()=>{const L=outList();if(!L.length)return toast('先加入一個實心物件');try{await store.set('to-viewer',{name,parts:L.map(o=>({p:tris(o).slice(),c:o.color}))});location.href='viewer.html#new'}catch{toast('瀏覽器不允許暫存，請改用匯出 GLB')}};
+const pack=(k,v)=>v instanceof Float32Array||v instanceof Uint32Array?{$:v.constructor===Float32Array?'f':'u',d:btoa(Array.from(new Uint8Array(v.buffer,v.byteOffset,v.byteLength),c=>String.fromCharCode(c)).join(''))}:v,unpack=(k,v)=>v&&v.$&&typeof v.d==='string'?new(v.$==='f'?Float32Array:Uint32Array)(Uint8Array.from(atob(v.d),c=>c.charCodeAt(0)).buffer):v;
+$('savef').onclick=()=>{save(JSON.stringify({app:'mrk3d',name,S},pack),fileName(name)+'.mrk3d','application/json');toast('已存成作品檔')};
+$('openf').onclick=()=>$('fo').click();$('impf').onclick=()=>$('fi').click();
+$('fo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text(),unpack);if(d.app!=='mrk3d'||!Array.isArray(d.S))throw 0;const old=S;mark();try{S=d.S;S.forEach(o=>solid(o));name=d.name;sel.clear();sync();fit();$('df').close()}catch(x){S=old;past.pop();sync();throw x}}catch{toast('這不是 3D 積木建模的作品檔')}};
+function imported(p,nm){let g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(p,3));g=T.mergeVertices(g,1e-4);g.computeBoundingBox();const s=g.boundingBox.getSize(V()),c=g.boundingBox.getCenter(V());g.translate(-c.x,-c.y,-c.z).scale(1/(s.x||1),1/(s.y||1),1/(s.z||1));return{id:uid(),key:uid(),kind:'mesh',args:{},src:{v:new Float32Array(g.attributes.position.array),t:new Uint32Array(g.index.array)},size:[s.x||.1,s.y||.1,s.z||.1],pos:[0,0,s.z/2],rot:[0,0,0,1],color:COL[0],hole:false,name:nm}}
+function flat(L,nm,h=4){const g=toGeo(ext(L,h));return imported(g.attributes.position.array,nm)}
+$('fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const nm=f.name.replace(/\.\w+$/,'');try{if(/\.stl$/i.test(f.name)){const g=new T.STLLoader().parse(await f.arrayBuffer());if(g.attributes.position.count>1500000)return toast('模型太大了，請先減少面數');const o=imported(g.attributes.position.array,nm);add(o);if(!solid(o).m)toast('已匯入。這個模型有破面，可以移動縮放，但不能組合')}
+    else{const d=new T.SVGLoader().parse(await f.text()),L=d.paths.flatMap(p=>T.SVGLoader.createShapes(p).flatMap(s=>{const q=s.extractPoints(16);return[q.shape,...q.holes]})).map(q=>q.map(v=>[v.x,-v.y])).filter(q=>q.length>2);if(!L.length)throw 0;const o=flat(L,nm),k=60/Math.max(o.size[0],o.size[1]);if(Math.max(o.size[0],o.size[1])>plateN){o.size[0]*=k;o.size[1]*=k}add(o)}$('df').close()}catch{toast('這個檔案讀不到，請確認是 STL 或有填色形狀的 SVG')}};
+$('newf').onclick=()=>{mark();S=[];sel.clear();name='我的作品';sync();$('df').close();toast('已清空，按「復原」可以找回來')};
+$('plate').onchange=()=>{plateN=+$('plate').value;plate(plateN);keep();ask()};$('snap').onchange=()=>{setSnap(+$('snap').value);keep()};
+
+/* ---------- 開始 ---------- */
+{const r2=new T.WebGLRenderer({antialias:true,alpha:true});r2.setSize(116,104);const s2=new T.Scene,c2=new T.PerspectiveCamera(28,116/104,.1,50);c2.up.set(0,0,1);c2.position.set(1.7,-2.9,1.9);c2.lookAt(0,0,0);s2.add(new T.HemisphereLight(0xffffff,0x9db4e0,2));const l=new T.DirectionalLight(0xffffff,2.4);l.position.set(-2,-3,5);s2.add(l);let i=0;
+ for(const k in K){const o=make(k,k==='text'?{t:'文A'}:{}),g=shade(solid(o).g,o.size),m=new T.Mesh(g,new T.MeshStandardMaterial({color:COL[[0,2,1,3,5,4,6][i++%7]],roughness:.5})),z=Math.max(...o.size.map(Math.abs));m.scale.set(...o.size.map(x=>x/z));s2.add(m);r2.render(s2,c2);const b=el('button'),im=el('img');im.src=r2.domElement.toDataURL();im.alt='';b.append(im,K[k].n);b.onclick=()=>add(make(k,{},{color:m.material.color.getStyle&&'#'+m.material.color.getHexString()}));$('pal').append(b);s2.remove(m)}r2.dispose();r2.forceContextLoss()}
+const d0=await store.get('modeler');if(d0?.S?.length){try{d0.S.forEach(solid);S=d0.S;name=d0.name}catch{}}if(d0){snap=d0.snap||1;plateN=d0.plateN||200}
+if(!S.length&&!d0){try{await document.fonts.load('900 150px "Noto Sans TC"','名牌')}catch{}const a=make('round',{},{size:[62,24,4],pos:[0,0,2],color:COL[0],name:'底板'}),h=make('cyl',{},{size:[6,6,12],pos:[-25,0,2],hole:true,name:'鑰匙圈孔'}),t=make('text',{t:'MR.K'},{color:COL[3]});const k=9/t.size[1];t.size=[t.size[0]*k,9,2];t.pos=[6,0,5];S=[a,h,t]}
+plate(plateN);$('plate').value=String(plateN);setSnap(snap);size();sync();fit();
+const inb=await store.get('to-modeler');if(inb&&location.hash==='#new'){await store.del('to-modeler');history.replaceState(null,'',location.pathname);try{add(flat(inb.loops,inb.name||'向量圖',inb.h||4));fit();toast('已把向量圖拉成立體')}catch{toast('這個向量圖太複雜，請先簡化')}}
+loop();$('load').remove();window.__t={S:()=>S,sel,group,stl,mf,obj,glb,outList,world,T,add,make,solid,ungroup,step:()=>step(past,future)};
+</script></body></html>

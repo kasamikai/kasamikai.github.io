@@ -1,0 +1,54 @@
+/* 雷切盒幾何。每片板 = 外框 pts + 內孔 holes + 雕刻 marks，單位 mm；at 是組裝位置 {o 原點, u, v, n 厚度方向} */
+const E0=L=>[[0,L,0]];
+/* 指接邊:own=1 時奇數格(第 1、3…格)突出，own=0 時相反 */
+export function fingers(L,f,t,own){let n=Math.max(3,Math.round(L/f));if(n%2===0)n--;while(n>3&&L/n<t*1.2)n-=2;const c=L/n;return Array.from({length:n},(_,i)=>[i*c,(i+1)*c,(i%2===0)===!!own?0:t])}
+/* 四邊:下、右、上、左，各邊的座標都由左到右或由下到上 */
+export function panel(w,h,e,top){const{b=E0(w),r=E0(h),u=E0(w),l=E0(h)}=e,P=[],end=a=>a[a.length-1];
+  const run=(c,f)=>{for(let i=0;i<c.length-1;i++)if(c[i][2]!==c[i+1][2]){P.push(f(c[i][1],c[i][2]),f(c[i][1],c[i+1][2]))}},rev=c=>c.slice().reverse().map(([a,z,d])=>[z,a,d]);
+  P.push([l[0][2],b[0][2]]);run(b,(x,d)=>[x,d]);P.push([w-r[0][2],end(b)[2]]);run(r,(y,d)=>[w-d,y]);P.push([w-end(r)[2],h-end(u)[2]]);if(top)P.push(...top);run(rev(u),(x,d)=>[x,h-d]);P.push([end(l)[2],h-u[0][2]]);run(rev(l),(y,d)=>[d,y]);
+  return P.filter((p,i)=>{const q=P[(i+P.length-1)%P.length];return Math.hypot(p[0]-q[0],p[1]-q[1])>1e-6})}
+export const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+export const arcs=(x,y,w,h,r,n=10)=>{r=Math.min(r,w/2,h/2);const P=[];[[x+w-r,y+h-r],[x+r,y+h-r],[x+r,y+r],[x+w-r,y+r]].forEach(([a,b],q)=>{for(let i=0;i<=n;i++){const t=(q+i/n)*Math.PI/2;P.push([a+r*Math.cos(t),b+r*Math.sin(t)])}});return P};
+const ngon=(n,R,o=0)=>Array.from({length:n},(_,i)=>{const a=2*Math.PI*(i+.5)/n-Math.PI/2+o;return[R*Math.cos(a),R*Math.sin(a)]});
+/* 沿法線平移多邊形的每一邊，補償雷射燒掉的寬度。d>0 對逆時針外框是放大 */
+export function offset(P,d){if(!d)return P;let a=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1]});if(a<0)d=-d;const n=P.length,N=P.map((p,i)=>{const q=P[(i+1)%n],x=q[0]-p[0],y=q[1]-p[1],l=Math.hypot(x,y)||1;return[y/l,-x/l]});
+  return P.map((p,i)=>{const a=N[(i+n-1)%n],b=N[i],k=1+a[0]*b[0]+a[1]*b[1];if(k<.2)return[p[0]+b[0]*d,p[1]+b[1]*d];return[p[0]+(a[0]+b[0])*d/k,p[1]+(a[1]+b[1])*d/k]})}
+const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],mi=v=>v.map(x=>-x);
+/* 座標:x 左右、y 前(0)到後、z 向上 */
+const at={F:()=>({o:[0,0,0],u:X,v:Z,n:Y}),B:(w,d,t)=>({o:[0,d-t,0],u:X,v:Z,n:Y}),L:()=>({o:[0,0,0],u:Y,v:Z,n:X}),R:(w,d,t)=>({o:[w-t,0,0],u:Y,v:Z,n:X}),D:()=>({o:[0,0,0],u:X,v:Y,n:Z}),U:(w,d,t,h)=>({o:[0,0,h-t],u:X,v:Y,n:Z})};
+const move=(L,v)=>L.map(p=>({...p,at:{...p.at,o:p.at.o.map((x,i)=>x+v[i])}}));
+/* 基本盒:open 可省略 U(上)、F(前)；省略的面旁邊改成平邊 */
+function basic(W,D,H,t,f,miss='',pre=''){const g=(L,o)=>fingers(L,f,t,o),has=k=>!miss.includes(k),P=[];
+  const fb={b:g(W,1),u:has('U')?g(W,1):E0(W),l:g(H,1),r:g(H,1)},lr={b:g(D,1),u:has('U')?g(D,1):E0(D),l:has('F')?g(H,0):E0(H),r:g(H,0)};
+  const ud={b:has('F')?g(W,0):E0(W),u:g(W,0),l:g(D,0),r:g(D,0)};
+  if(has('F'))P.push({id:'F',name:pre+'前板',pts:panel(W,H,fb),holes:[],at:at.F()});P.push({id:'B',name:pre+'後板',pts:panel(W,H,fb),holes:[],at:at.B(W,D,t)},{id:'L',name:pre+'左板',pts:panel(D,H,lr),holes:[],at:at.L()},{id:'R',name:pre+'右板',pts:panel(D,H,lr),holes:[],at:at.R(W,D,t)},{id:'D',name:pre+'底板',pts:panel(W,D,ud),holes:[],at:at.D()});
+  if(has('U'))P.push({id:'U',name:pre+'上板',pts:panel(W,D,ud),holes:[],at:at.U(W,D,t,H)});return P}
+const flat=(id,name,w,d,z,o={})=>({id,name,pts:o.pts||rect(0,0,w,d),holes:o.holes||[],at:{o:[o.x||0,o.y||0,z],u:X,v:Y,n:Z}});
+export const STYLES={
+ closed:{n:'全封閉盒',tip:'六面都用指接咬合，適合當外殼或禮物盒。',make:(W,D,H,t,f)=>basic(W,D,H,t,f)},
+ open:{n:'無蓋盒',tip:'收納盒、筆筒。',make:(W,D,H,t,f)=>basic(W,D,H,t,f,'U')},
+ lid:{n:'上掀蓋盒',tip:'上蓋和內襯兩片黏合，蓋上時不會滑動。',make:(W,D,H,t,f,o)=>{const g=t+.4,n=Math.min(18,W/5);return[...basic(W,D,H,t,f,'U'),flat('U','上蓋',W,D,H),flat('I','上蓋內襯',W-2*g,D-2*g,H-t,{x:g,y:g}),{id:'K',name:'提把',pts:arcs(0,0,n*1.6,n,n/2),holes:[],at:{o:[W/2-n*.8,D/2-n/2,H+t],u:X,v:Y,n:Z}}]}},
+ slide:{n:'抽拉蓋盒',tip:'上蓋從前方滑入左右側板的溝槽。',need:{H:30},make:(W,D,H,t,f)=>{const m=Math.max(5,t*2),p=.35,h=H-m-t-p,g=(L,o)=>fingers(L,f,t,o),P=basic(W,D,H,t,f,'U').filter(q=>q.id==='B'||q.id==='D');
+   P.push({id:'F',name:'前板',pts:panel(W,h,{b:g(W,1),l:g(h,1),r:g(h,1)}),holes:[],at:at.F()});const side={b:g(D,1),r:g(H,0),l:[...g(h,0),[h,h+t+p,D-t],[h+t+p,H,0]]};for(const[k,n]of[['L','左板'],['R','右板']])P.push({id:k,name:n,pts:panel(D,H,side),holes:[],at:at[k](W,D,t)});const r=Math.min(9,W/8);P.push({id:'U',name:'抽拉蓋',pts:rect(0,0,W,D-t-.3),holes:[arcs(W/2-r,8,r*2,r*1.3,r)],at:{o:[0,0,h+p/2],u:X,v:Y,n:Z}});return P}},
+ drawer:{n:'抽屜盒',tip:'外殼加一個可以拉出的抽屜。',need:{W:40,D:40,H:30},make:(W,D,H,t,f)=>{const g=.8,w=W-2*t-g,h=H-2*t-g,d=D-t-g,q=basic(w,d,h,t,Math.min(f,h/3),'U','抽屜');const r=Math.min(w/6,h/4,11);q.find(x=>x.id==='F').holes.push(arcs(w/2-r*1.5,h*.62-r/2,r*3,r,r/2));return[...basic(W,D,H,t,f,'F'),...move(q,[t+g/2,0,t+g/2]).map(x=>({...x,id:'d'+x.id,pull:1}))]}},
+ divide:{n:'分隔收納盒',tip:'隔板十字卡合，可以抽出來。',opt:['nx','ny'],make:(W,D,H,t,f,o)=>{const P=basic(W,D,H,t,f,'U'),w=W-2*t-.4,d=D-2*t-.4,h=Math.max(10,H-t-4),p=.1,nx=o.nx,ny=o.ny,xs=Array.from({length:nx-1},(_,i)=>w*(i+1)/nx),ys=Array.from({length:ny-1},(_,i)=>d*(i+1)/ny);
+   const cut=(L,at,top)=>{const c=[];let x=0;for(const a of at){c.push([x,a-t/2-p/2,0],[a-t/2-p/2,a+t/2+p/2,h/2]);x=a+t/2+p/2}c.push([x,L,0]);return panel(L,h,top?{u:c}:{b:c})};ys.forEach((y,i)=>P.push({id:'x'+i,name:'橫隔板'+(i+1),pts:cut(w,xs,1),holes:[],at:{o:[t+.2,t+.2+y-t/2,t],u:X,v:Z,n:Y}}));xs.forEach((x,i)=>P.push({id:'y'+i,name:'直隔板'+(i+1),pts:cut(d,ys,0),holes:[],at:{o:[t+.2+x-t/2,t+.2,t],u:Y,v:Z,n:X}}));return P}},
+ tool:{n:'手提工具箱',tip:'兩端加高，中間有提把。',need:{W:110,D:60,H:60},make:(W,D,H,t,f)=>{const h=H*.5,g=(L,o)=>fingers(L,Math.min(f,L/3),t,o),P=basic(W,D,h,t,Math.min(f,h/3),'U').filter(q=>!'LR'.includes(q.id)),b=34,hh=Math.min(45,H*.42),th=hh*.5,hz=H-8-hh/2;for(const[k,n]of[['L','左端板'],['R','右端板']])P.push({id:k,name:n,pts:panel(D,h,{b:fingers(D,Math.min(f,h/3),t,1),l:g(h,0).length?fingers(h,Math.min(f,h/3),t,0):[],r:fingers(h,Math.min(f,h/3),t,0)},[[D/2+b/2+6,H-8],[D/2+b/2-2,H],[D/2-b/2+2,H],[D/2-b/2-6,H-8]]),holes:[rect(D/2-t/2,hz-th/2,t,th)],at:at[k](W,D,t)});
+   P.push({id:'H',name:'提把板',pts:panel(W,hh,{l:[[0,(hh-th)/2,t],[(hh-th)/2,(hh+th)/2,0],[(hh+th)/2,hh,t]],r:[[0,(hh-th)/2,t],[(hh-th)/2,(hh+th)/2,0],[(hh+th)/2,hh,t]]}),holes:[arcs(W/2-45,hh*.28,90,Math.max(14,hh*.48),20)].filter(()=>W>=120&&hh>=34),at:{o:[0,D/2-t/2,hz-hh/2],u:X,v:Z,n:Y}});return P}},
+ tissue:{n:'面紙盒',tip:'上方有抽取孔。底板不要上膠，就能補面紙。',need:{W:60,D:50},make:(W,D,H,t,f)=>{const P=basic(W,D,H,t,f),w=W*.6,d=Math.min(D*.36,45);P.find(q=>q.id==='U').holes.push(arcs((W-w)/2,(D-d)/2,w,d,d/2,16));return P}},
+ coin:{n:'存錢筒',tip:'上方投幣孔 35 × 4 mm，底部有取錢孔。',need:{W:50,D:40},make:(W,D,H,t,f)=>{const P=basic(W,D,H,t,f);P.find(q=>q.id==='U').holes.push(arcs(W/2-17.5,D/2-2,35,4,2));const r=Math.min(W,D)*.28;P.find(q=>q.id==='D').holes.push(arcs(W/2-r,D/2-r,2*r,2*r,r,24));return P}},
+ poly:{n:'多邊形盒',tip:'側板插進底板的孔，側板之間要上膠。',opt:['n'],make:(W,D,H,t,f,o)=>{const n=o.n,ap=W/2-t-4,s=2*ap*Math.tan(Math.PI/n),R=(W/2)/Math.cos(Math.PI/n),P=[],h=H-t,tb=s*.5;const slots=Array.from({length:n},(_,i)=>{const a=2*Math.PI*i/n-Math.PI/2+2*Math.PI/n,c=Math.cos(a),q=Math.sin(a);return[[ap,-tb/2],[ap+t,-tb/2],[ap+t,tb/2],[ap,tb/2]].map(([x,y])=>[x*c-y*q,x*q+y*c])});
+   P.push({id:'D',name:'底板',pts:ngon(n,R),holes:slots,at:{o:[W/2,W/2,0],u:X,v:Y,n:Z}});for(let i=0;i<n;i++){const a=2*Math.PI*i/n-Math.PI/2+2*Math.PI/n,c=Math.cos(a),q=Math.sin(a);P.push({id:'s'+i,name:'側板'+(i+1),pts:panel(s,h+t,{b:[[0,(s-tb)/2,t],[(s-tb)/2,(s+tb)/2,0],[(s+tb)/2,s,t]]}),holes:[],at:{o:[W/2+ap*c+s/2*q,W/2+ap*q-s/2*c,0],u:[-q,c,0],v:Z,n:[c,q,0]}})}
+   P.push({id:'U',name:'上蓋',pts:ngon(n,R),holes:[],at:{o:[W/2,W/2,H],u:X,v:Y,n:Z}},{id:'I',name:'上蓋內襯',pts:ngon(n,(ap-.4)/Math.cos(Math.PI/n)),holes:[],at:{o:[W/2,W/2,H-t],u:X,v:Y,n:Z}});return P}},
+ flex:{n:'圓角彎折盒',tip:'圍板用密集切縫讓木板彎曲，適合 3 mm 以下合板。',opt:['r'],need:{W:60,H:60},make:(W,D,H,t,f,o)=>{const r=Math.max(12,Math.min(o.r,W/2-10,H/2-10)),sw=W-2*r,sh=H-2*r,g=(L,own)=>fingers(L,Math.min(f,L/3),t,own),arc=(r-t/2)*Math.PI/2;
+   const side=[],add=(L,m)=>{const c=g(L,1);side.push(m(c[0][0],c[0][2]));c.forEach(([a,b,d],i)=>{if(i)side.push(m(a,d));side.push(m(b,d))})},rr=r-t,bow=(x,y,q)=>{for(let i=0;i<=12;i++){const a=(q+i/12)*Math.PI/2;side.push([x+rr*Math.cos(a),y+rr*Math.sin(a)])}};
+   add(sw,(a,d)=>[r+a,d]);bow(W-r,r,3);add(sh,(a,d)=>[W-d,r+a]);bow(W-r,H-r,0);add(sw,(a,d)=>[W-r-a,H-d]);bow(r,H-r,1);add(sh,(a,d)=>[d,H-r-a]);bow(r,r,2);const S=side.filter((p,i)=>{const q=side[(i+side.length-1)%side.length];return Math.hypot(p[0]-q[0],p[1]-q[1])>1e-6});
+   /* 圍板:從底邊中點開始一圈。與側板相反的指接，圓角處全寬 */
+   const cells=[],zones=[];let x=0;const str=(L,from,to)=>{for(const[a,b]of g(L,1).map(c=>c)){const d=g(L,0).find(c=>c[0]===a)[2],s=Math.max(a,from),e=Math.min(b,to);if(e-s>1e-6){cells.push([x,x+e-s,d]);x+=e-s}}},cv=()=>{cells.push([x,x+arc,0]);zones.push([x,x+arc]);x+=arc};str(sw,sw/2,sw);cv();str(sh,0,sh);cv();str(sw,0,sw);cv();str(sh,0,sh);cv();str(sw,0,sw/2);
+   const slits=[],br=Math.max(3,t),k=Math.max(1,Math.round(D/45));for(const[a,b]of zones){const n=Math.max(5,Math.round((b-a)/Math.max(1.6,t*.55))),L=D/k;for(let i=0;i<=n;i++){const q=a+(b-a)*i/n;if(i%2)for(let j=0;j<k;j++)slits.push([[q,j*L+br/2+(j?0:br/2)],[q,(j+1)*L-br/2-(j===k-1?br/2:0)]]);else for(let j=0;j<=k;j++){const s=Math.max(0,(j-.5)*L+br/2),e=Math.min(D,(j+.5)*L-br/2);if(e>s)slits.push([[q,s],[q,e]])}}}
+   return[{id:'F',name:'前板',pts:S,holes:[],at:at.F()},{id:'B',name:'後板',pts:S,holes:[],at:at.B(W,D,t)},{id:'W',name:'彎折圍板',pts:panel(x,D,{b:cells,u:cells}),holes:[],slits,ring:{W,H,r,t,D},at:{o:[0,0,0],u:X,v:Y,n:Z}}]}},
+ test:{n:'切縫測試片',tip:'先切這片。拿同一塊木板插插看，選最剛好的那格，把數字填進「切縫補償」。',fixed:1,make:(W,D,H,t)=>{const v=[0,.05,.1,.15,.2,.25,.3,.35],s=t+11,w=v.length*s+8,c=[];let x=0;v.forEach((k,i)=>{const a=8+i*s;c.push([x,a,0],[a,a+t-k,14]);x=a+t-k});c.push([x,w,0]);return[{id:'T',name:'測試片',raw:1,pts:panel(w,34,{u:c}),holes:[],labels:v.map((k,i)=>({s:k.toFixed(2),x:8+i*s+t/2,y:9,h:4.2})),at:at.F()},{id:'T2',name:'插片',raw:1,pts:rect(0,0,40,20),holes:[],at:{o:[0,30,0],u:X,v:Z,n:Y}}]}}
+};
+export function size(P){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of P){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return[a,b,c,d]}
+/* 依木板大小排版。回傳 sheets:[{items:[{p,f:(x,y)=>[x,y]}]}]，big 是放不下的板 */
+export function pack(P,SW,SH,gap=3,m=4){const L=P.map(p=>{const[a,b,c,d]=size(p.cut);let w=c-a,h=d-b,rot=false;const ok=(x,y)=>x<=SW-2*m&&y<=SH-2*m;if(h>w&&ok(h,w)||!ok(w,h)&&ok(h,w))rot=true;if(rot)[w,h]=[h,w];return{p,a,b,w,h,rot,ok:ok(w,h)}}),big=L.filter(q=>!q.ok).map(q=>q.p),S=[];L.filter(q=>q.ok).sort((a,b)=>b.h-a.h||b.w-a.w).forEach(q=>{let s=null,r=null;for(const k of S){r=k.rows.find(r=>r.x+q.w<=SW-m+1e-6&&q.h<=r.h+1e-6);if(r){s=k;break}const y=k.y;if(y+q.h<=SH-m+1e-6){r={x:m,y,h:q.h};k.rows.push(r);k.y+=q.h+gap;s=k;break}}if(!s){r={x:m,y:m,h:q.h};s={rows:[r],y:m+q.h+gap,items:[]};S.push(s)}const X0=r.x,Y0=r.y;r.x+=q.w+gap;s.items.push({p:q.p,x:X0,y:Y0,w:q.w,h:q.h,f:q.rot?([x,y])=>[X0+(y-q.b),Y0+q.h-(x-q.a)]:([x,y])=>[X0+x-q.a,Y0+y-q.b]})});return{sheets:S,big}}
