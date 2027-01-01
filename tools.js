@@ -21,6 +21,13 @@ window.ZONES = [
 ];
 
 window.TOOLS = [
+  {
+    name: "協作牆",
+    zone: "網頁工具",
+    desc: "大家一起貼文字、圖片和連結，還能按讚、留言。",
+    url: "https://kasamikai.github.io/board.html",
+    login: false
+  },
 ];
 
 /* 學生作品區的後台網址:GAS 部署後，把 /exec 結尾的網址貼在引號裡。

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<title>協作牆</title>
+<meta name="claude:search" content="A collaborative classroom board in Traditional Chinese. People add cards with text, pictures and links to a shared wall, like and comment on them, and the teacher manages layout, review and sharing. Similar to an online sticky-note wall or bulletin board.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="student.css">
+<style>
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}main{flex:1;width:100%}
+.mini{min-height:44px;padding:0 14px}.red{background:#fff;border-color:var(--red);color:var(--red)}.red:hover{background:#fdeceb}
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}.home form,.home>div{display:grid;gap:14px}
+#boards{display:grid;gap:10px;margin-top:20px}#boards div{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--sky);border-radius:10px;padding:12px 16px}#boards a{flex:1 1 160px;font-weight:700;color:var(--blue);overflow-wrap:anywhere;padding-block:8px}
+#bar{padding:14px max(16px,2.5vw);background:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center}#bar>div{flex:1 1 260px}#bar h1{font-size:clamp(22px,3vw,30px);overflow-wrap:anywhere}#bar p{color:var(--soft);overflow-wrap:anywhere}#bar>a{color:var(--blue);font-weight:700;text-decoration:none;min-height:44px;display:flex;align-items:center}
+#bar input{width:150px;margin:0;min-height:44px;padding:6px 12px}
+#wall{flex:1;padding:20px max(16px,2.5vw) 110px;--t:#0c1a33;color:var(--t)}
+.bg0{background:#dce8ff}.bg1{background:#cdf3ee}.bg2{background:#ffefbd}.bg3{background:#ffdcd2}#wall.bg4{background:#123069;--t:#fff}
+#lanes{display:flex;gap:16px;align-items:flex-start}.lane{flex:1 1 0;display:grid;gap:16px;align-content:start;min-height:80px}
+.cols #lanes{overflow-x:auto;padding-bottom:14px}.cols .lane{flex:1 0 270px;max-width:420px}.lane h2{display:flex;justify-content:space-between;align-items:center;gap:8px;overflow-wrap:anywhere}.lane h2 button{width:44px;height:44px;flex:none;border:0;border-radius:8px;background:var(--blue);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.time #lanes{max-width:640px;margin:auto}
+.post{background:#fff;color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 2px 6px #0c1a3326}.post.wait{outline:3px dashed var(--blue);outline-offset:-3px}.post.over{box-shadow:0 -5px 0 var(--blue)}
+.c1{background:#fff3c4}.c2{background:#d3f5ee}.c3{background:#ffe0d8}.c4{background:#e0e9ff}.c5{background:#ecdffb}
+.open{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 16px 6px;cursor:pointer}.open b{display:block;font-size:18px;line-height:1.35;overflow-wrap:anywhere}.open span,.full{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.open span{display:-webkit-box;-webkit-line-clamp:10;-webkit-box-orient:vertical;overflow:hidden}.open small,.by{color:var(--soft);font-size:14px;display:block}
+.post img,#view img{display:block;width:100%;height:auto;background:#edf1f8;min-height:60px}.post .pic{display:block;border:0;padding:0;width:100%;cursor:pointer;background:none}#view img{max-height:60vh;object-fit:contain}
+.link{display:block;margin:6px 16px;padding:10px 12px;border:1px solid #0c1a3330;border-radius:8px;color:var(--blue);font-weight:700;overflow-wrap:anywhere;text-decoration:none;background:#fff}.link:hover{text-decoration:underline}.link img{margin-bottom:8px;border-radius:4px}
+.act{display:flex;flex-wrap:wrap;padding:0 8px 6px}.act button{border:0;background:none;min-height:44px;padding:0 10px;cursor:pointer;font-weight:500;border-radius:8px}.act button:hover{background:#0c1a3312}.act [aria-pressed=true]{color:var(--blue);font-weight:700}
+#fab{position:fixed;right:max(16px,2.5vw);bottom:22px;border-radius:30px;min-height:58px;font-size:18px;box-shadow:0 6px 18px #0c1a3350;border:0}
+dialog{border:0;border-radius:14px;padding:22px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink);color-scheme:light}dialog::backdrop{background:#0c1a33a6}dialog form,dialog .stack{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row .btn{flex:1 1 auto}textarea{min-height:120px;resize:vertical}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:700;margin-bottom:6px}fieldset label{position:relative;width:44px;height:44px;border-radius:8px;border:2px solid var(--line);overflow:hidden;cursor:pointer}fieldset input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}fieldset label:has(:checked){border:4px solid var(--blue)}fieldset label:has(:focus-visible){outline:3px solid var(--cyan);outline-offset:2px}
+.sw{display:flex;gap:12px;align-items:center;font-weight:500;min-height:44px}.sw input{width:24px;height:24px;min-height:0;margin:0;flex:none}
+#coms{display:grid;gap:10px}#coms div{background:var(--sky);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}#coms p{white-space:pre-wrap;color:var(--ink)}#coms button{border:0;background:none;color:var(--blue);min-height:36px;padding:0 10px 0 0;cursor:pointer}
+#pv{max-height:180px;border-radius:8px;display:block;max-width:100%}#qr svg{width:min(300px,70vw);height:auto;display:block;margin:auto}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:8px;max-width:calc(100vw - 32px);z-index:5}
+.none{text-align:center;padding:60px 16px;font-size:18px;color:inherit}
+@media(max-width:700px){.home{grid-template-columns:minmax(0,1fr)}.cols .lane{flex-basis:82vw}#bar input{flex:1 1 130px}}
+@media print{#bar input,#bar button,#bar>a,#fab,.act{display:none!important}}
+</style></head><body>
+<div id="home" hidden><header class="top"><div class="in"><nav aria-label="主選單"><a href="index.html">MR.K的數位倉庫</a><a href="students.html">學生作品</a></nav><h1>協作牆</h1><p>大家把想法、圖片和連結貼在同一面牆上，一起看、按讚和留言。</p></div></header>
+<main class="in"><div class="home"><form id="join"><h2>加入一面牆</h2><label for="code">牆的代碼 <small>用老師給的連結進入就不用填</small><input id="code" autocomplete="off" maxlength="10"></label><button class="btn">進入</button></form>
+<div><h2>老師管理</h2><form id="login"><label for="pw">管理密碼 <small>在試算表的「設定」頁</small><input id="pw" type="password" autocomplete="off"></label><button class="btn alt">登入</button></form><button class="btn" id="make" hidden>建立新的牆</button><button class="btn alt" id="logout" hidden>登出管理</button><div id="boards"></div></div></div></main></div>
+<div id="room" hidden style="flex:1;flex-direction:column"><header id="bar"><div><h1 id="bt">協作牆</h1><p id="bd"></p></div><input id="q" type="search" placeholder="搜尋貼文" aria-label="搜尋貼文"><button class="btn mini" id="share">分享</button><button class="btn alt mini" id="conf" hidden>設定</button><button class="btn alt mini" id="csv" hidden>匯出</button><a href="#home">所有的牆</a></header>
+<div id="wall"><div id="lanes" aria-live="off"></div></div><button class="btn" id="fab" hidden>新增貼文</button></div>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="edit" aria-labelledby="eh"><form id="ef"><h2 id="eh">新增貼文</h2>
+<label for="nick">暱稱 <small>空白就顯示「匿名」</small><input id="nick" maxlength="20" autocomplete="off"></label>
+<label for="title">標題<input id="title" maxlength="80"></label><label for="text">內容<textarea id="text" maxlength="2000"></textarea></label>
+<label for="link">連結<input id="link" type="text" inputmode="url" maxlength="500" placeholder="https://"></label>
+<label for="pic">圖片 <small>會自動縮小</small><input id="pic" type="file" accept="image/*"></label><div id="pvbox" hidden><img id="pv" alt="圖片預覽"><button class="btn red mini" type="button" id="nopic" style="margin-top:8px">移除圖片</button></div>
+<label for="col" id="colbox">放在哪一欄<select id="col"></select></label><fieldset id="colors"><legend>顏色</legend></fieldset>
+<p class="note bad" id="ee" role="alert" hidden style="margin:0"></p><div class="row"><button class="btn" id="save">貼上去</button><button class="btn alt" type="button" data-close>取消</button></div></form></dialog>
+
+<dialog id="view" aria-labelledby="vt"><div class="stack"><h2 id="vt"></h2><div id="vb" class="stack"></div><h2 id="ch">留言</h2><div id="coms"></div>
+<form id="cf"><label for="cn">暱稱<input id="cn" maxlength="20" autocomplete="off"></label><label for="ct">留言<textarea id="ct" maxlength="300" style="min-height:80px"></textarea></label><button class="btn">送出留言</button></form><button class="btn alt" type="button" data-close>關閉</button></div></dialog>
+
+<dialog id="set" aria-labelledby="sh"><form id="sf"><h2 id="sh">牆的設定</h2><label for="st">標題<input id="st" maxlength="60" required></label><label for="sd">說明<input id="sd" maxlength="200"></label>
+<label for="sl">排列方式<select id="sl"><option value="wall">牆面：自動排滿</option><option value="cols">分欄：依主題或組別</option><option value="time">時間軸：由早到晚</option></select></label>
+<label for="sc">欄位名稱 <small>每行一個，最多 10 欄，分欄時使用</small><textarea id="sc"></textarea></label><fieldset id="bgs"><legend>背景</legend></fieldset>
+<label class="sw" for="so"><input type="checkbox" id="so">開放貼文和留言</label><label class="sw" for="sm"><input type="checkbox" id="sm">允許留言</label><label class="sw" for="sr"><input type="checkbox" id="sr">學生的內容要審核才公開</label>
+<p class="note bad" id="se" role="alert" hidden style="margin:0"></p><div class="row"><button class="btn">儲存</button><button class="btn alt" type="button" data-close>取消</button></div></form></dialog>
+
+<dialog id="sharebox" aria-labelledby="qh"><div class="stack"><h2 id="qh">分享這面牆</h2><div id="qr"></div><label for="url">連結<input id="url" readonly></label><p class="tip">有連結的人都能看到這面牆。</p><div class="row"><button class="btn" id="copyurl">複製連結</button><button class="btn alt" data-close>關閉</button></div></div></dialog>
+<dialog id="sure" aria-labelledby="ut"><div class="stack"><h2 id="ut"></h2><div class="row"><button class="btn red" id="yes">刪除</button><button class="btn alt" data-close>取消</button></div></div></dialog>
+
+<script src="tools.js"></script><script src="student.js"></script><script src="qrcode.js"></script>
+<script>{
+const BG=['#dce8ff','#cdf3ee','#ffefbd','#ffdcd2','#123069'],BN=['天藍','薄荷','暖黃','珊瑚','深藍'],PC=['#fff','#fff3c4','#d3f5ee','#ffe0d8','#e0e9ff','#ecdffb'],PN=['白','黃','綠','橘','藍','紫'];
+const get=(s,k)=>{try{return s.getItem(k)||''}catch{return''}},put=(s,k,v)=>{try{v?s.setItem(k,v):s.removeItem(k)}catch{}};
+let token=get(localStorage,'mrk-token');if(!token){token=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');put(localStorage,'mrk-token',token)}
+let pw=get(sessionStorage,'mrk-admin'),id='',B=null,ver='',timer=0,seen=null,editing=null,image='',noimg=false,drag=null,last=Date.now(),busy=false,lanesN=0;
+const call=async(action,o={})=>{try{return await api({action,token,admin:pw,board:id,...o})}catch(e){if(e.message==='不支援的動作')throw new Error('後台還是舊版，請老師更新 GAS 程式');if(e.message==='管理密碼不對'){pw='';put(sessionStorage,'mrk-admin','')}throw e}};
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4000)};
+const btn=(t,f,c)=>{const b=el('button',c||'',t);b.type='button';b.onclick=f;return b};
+const when=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})};
+const lock=async(b,f)=>{if(b.disabled)return;b.disabled=true;try{await f()}finally{b.disabled=false}};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function swatch(box,name,cs,ns){cs.forEach((c,i)=>{const l=el('label'),r=el('input');l.style.background=c;l.title=ns[i];r.type='radio';r.name=name;r.value=i;r.setAttribute('aria-label',ns[i]);l.append(r);$(box).append(l)})}
+swatch('colors','pc',PC,PN);swatch('bgs','bg',BG,BN);
+const pick=(n,v)=>{document.querySelector(`[name=${n}][value="${v}"]`).checked=true},picked=n=>document.querySelector(`[name=${n}]:checked`)?.value||'0';
+let sureDo;const sure=(t,f)=>{$('ut').textContent=t;sureDo=f;$('sure').showModal()};
+$('yes').onclick=()=>lock($('yes'),async()=>{try{await sureDo();$('sure').close()}catch(e){toast(e.message)}});
+
+/* ---------- 首頁 ---------- */
+async function home(){
+  $('login').hidden=!!pw;$('make').hidden=$('logout').hidden=!pw;$('boards').textContent='';if(!pw)return;
+  $('boards').append(el('p','tip','載入中…'));
+  try{const r=await call('b_list');$('boards').textContent='';
+    for(const b of r.boards){const d=el('div'),a=el('a','',b.title);a.href='#b-'+b.id;d.append(a,el('span','tip',when(b.time)),btn('刪除',()=>sure('刪除「'+b.title+'」？學生會看不到這面牆。',async()=>{await call('b_del',{board:b.id});home()}),'btn red mini'));$('boards').append(d)}
+    if(!r.boards.length)$('boards').append(el('p','','還沒有牆，先建立第一面吧。'));
+  }catch(e){$('login').hidden=!!pw;$('make').hidden=$('logout').hidden=!pw;$('boards').textContent='';$('boards').append(el('p','note bad',e.message))}
+}
+$('login').onsubmit=e=>{e.preventDefault();pw=$('pw').value.trim();$('pw').value='';if(!pw)return;put(sessionStorage,'mrk-admin',pw);home()};
+$('logout').onclick=()=>{pw='';put(sessionStorage,'mrk-admin','');home()};
+$('join').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim().toUpperCase();if(/^[A-Z0-9]{10}$/.test(c))location.hash='b-'+c;else toast('代碼是 10 個英文或數字')};
+
+/* ---------- 牆 ---------- */
+async function pull(force){
+  if(!id||busy)return;busy=true;const at=id;
+  try{const r=await call('b_get',{v:force?'':ver});if(at!==id)return;
+    if(!r.same){B=r;ver=r.v;if(!drag)draw();if(seen)detail()}$('wall').dataset.bad=''}
+  catch(e){if(at===id){if(!B){$('lanes').textContent='';$('lanes').append(el('p','none',e.message))}else if(!$('wall').dataset.bad){$('wall').dataset.bad='1';toast('暫時連不上，會自動重試')}}}
+  finally{busy=false}
+}
+const fresh=async()=>{while(busy)await new Promise(r=>setTimeout(r,100));await pull()};
+function tick(){clearTimeout(timer);if(!id)return;timer=setTimeout(async()=>{if(!document.hidden)await pull();tick()},Date.now()-last>180000?30000:9000)}
+for(const n of['pointerdown','keydown'])addEventListener(n,()=>last=Date.now(),true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&id){last=Date.now();pull()}});
+function pic(p){const i=el('img');i.alt=p.title||'貼文圖片';i.loading='lazy';i.referrerPolicy='no-referrer';i.src='https://lh3.googleusercontent.com/d/'+encodeURIComponent(p.img)+'=w1000';
+  i.onerror=async()=>{i.onerror=null;try{i.src=(await call('img',{id:p.id})).data}catch{i.alt='圖片載入失敗'}};return i}
+function linkBox(u){if(!/^https?:\/\//i.test(u))return'';const a=el('a','link');a.href=u;a.target='_blank';a.rel='noopener noreferrer nofollow';const y=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(u);if(y){const i=el('img');i.alt='影片縮圖';i.loading='lazy';i.src='https://i.ytimg.com/vi/'+y[1]+'/mqdefault.jpg';a.append(i)}let h=u;try{h=new URL(u).hostname}catch{}a.append(y?'在 YouTube 觀看':'打開連結：'+h);return a}
+const sorted=()=>{const q=$('q').value.trim().toLowerCase(),L=B.posts.filter(p=>!q||[p.title,p.text,p.nick,p.link].join(' ').toLowerCase().includes(q));return B.conf.layout==='time'?L.sort((a,b)=>a.time<b.time?-1:1):L.sort((a,b)=>b.ord-a.ord)};
+function card(p){
+  const c=el('article','post c'+p.color+(p.wait?' wait':'')),o=btn('',()=>show(p.id),'open');
+  if(p.img){const b=btn('',()=>show(p.id),'pic');b.append(pic(p));b.setAttribute('aria-label','打開圖片');c.append(b)}
+  o.append(el('small','',p.nick+'，'+when(p.time)+(p.wait?'，等待審核':'')));if(p.title)o.append(el('b','',p.title));if(p.text)o.append(el('span','',p.text));c.append(o);if(p.link)c.append(linkBox(p.link));
+  const a=el('div','act'),k=btn('讚 '+p.likes,()=>lock(k,async()=>{p.liked=!p.liked;p.likes+=p.liked?1:-1;k.textContent='讚 '+p.likes;k.setAttribute('aria-pressed',p.liked);try{await call('p_like',{id:p.id});await fresh()}catch(e){toast(e.message);pull(1)}}));k.setAttribute('aria-pressed',p.liked);a.append(k);
+  if(B.conf.comment)a.append(btn('留言 '+p.comments.length,()=>show(p.id)));
+  if(B.admin&&p.wait)a.append(btn('通過',e=>lock(e.target,()=>run('p_ok',{id:p.id}))));
+  if(p.mine&&B.conf.open||B.admin)a.append(btn('編輯',()=>form(p)));
+  if(p.mine||B.admin)a.append(btn('刪除',()=>sure('刪除這則貼文？',()=>run('p_del',{id:p.id},1))));
+  if(B.admin&&B.conf.layout!=='time'){a.append(btn('往前',()=>step(p,-1)),btn('往後',()=>step(p,1)));
+    c.draggable=true;c.ondragstart=e=>{drag=p;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',p.id)};c.ondragend=()=>{if(drag){drag=null;draw()}};
+    c.ondragover=e=>{if(drag&&drag!==p){e.preventDefault();c.classList.add('over')}};c.ondragleave=()=>c.classList.remove('over');c.ondrop=e=>{if(!drag||drag===p)return;e.preventDefault();e.stopPropagation();before(drag,p)}}
+  c.append(a);return c;
+}
+const peers=(c,x)=>B.posts.filter(p=>p!==x&&(B.conf.layout!=='cols'||p.col===c)).sort((a,b)=>b.ord-a.ord);
+function place(x,c,i){const L=peers(c,x),u=L[i-1],d=L[i];x.col=c;x.ord=u&&d?(u.ord+d.ord)/2:u?u.ord-1000:d?d.ord+1000:x.ord;drag=null;draw();run('p_move',{id:x.id,col:c,ord:x.ord})}
+const before=(x,p)=>place(x,p.col,peers(p.col,x).indexOf(p));
+function step(p,n){const L=B.posts.filter(x=>B.conf.layout!=='cols'||x.col===p.col).sort((a,b)=>b.ord-a.ord),i=L.indexOf(p)+n;if(i<0||i>=L.length)return toast(n<0?'已經在最前面':'已經在最後面');place(p,p.col,i)}
+async function run(a,o,up){try{const r=await call(a,o);await fresh();return r}catch(e){if(up)throw e;toast(e.message);pull(1)}}
+function draw(){
+  if(!B)return;const f=B.conf,L=sorted();document.title=B.title;$('bt').textContent=B.title;$('bd').textContent=f.desc;$('wall').className=f.layout+' bg'+f.bg;
+  $('conf').hidden=$('csv').hidden=!B.admin;$('fab').hidden=!(f.open||B.admin);const left=$('lanes').scrollLeft;$('lanes').textContent='';
+  if(!L.length&&f.layout!=='cols'){$('lanes').append(el('p','none',B.posts.length?'沒有符合的貼文。':f.open?'牆上還是空的，來貼第一則吧。':'牆上還沒有貼文。'));return}
+  const n=lanesN=f.layout==='cols'?f.cols.length:f.layout==='time'?1:Math.max(1,Math.floor(($('wall').clientWidth-32)/290));
+  const ls=Array.from({length:n},(_,i)=>{const l=el('section','lane');if(f.layout==='cols'){const h=el('h2','',f.cols[i]);if(f.open||B.admin){const b=btn('+',()=>form(null,i));b.setAttribute('aria-label','在「'+f.cols[i]+'」新增貼文');h.append(b)}l.append(h);l.ondragover=e=>{if(drag)e.preventDefault()};l.ondrop=e=>{if(drag){e.preventDefault();place(drag,i,peers(i,drag).length)}}}$('lanes').append(l);return l});
+  L.forEach((p,i)=>ls[f.layout==='cols'?Math.min(p.col,n-1):i%n].append(card(p)));$('lanes').scrollLeft=left;
+}
+const ro=new ResizeObserver(()=>{if(B&&!drag&&B.conf.layout==='wall'&&Math.max(1,Math.floor(($('wall').clientWidth-32)/290))!==lanesN)draw()});ro.observe($('wall'));
+$('q').oninput=draw;
+
+/* ---------- 貼文 ---------- */
+const fail=(i,t)=>{$(i).hidden=!t;$(i).textContent=t||''};
+function preview(src){$('pvbox').hidden=!src;if(src)$('pv').src=src;else $('pv').removeAttribute('src')}
+function form(p,c){
+  const was=editing;editing=p||null;if(p||was){$('title').value=p?p.title:'';$('text').value=p?p.text:'';$('link').value=p?p.link:''}
+  $('nick').value=p?p.nick:get(sessionStorage,'mrk-wallnick');$('eh').textContent=p?'編輯貼文':'新增貼文';$('save').textContent=p?'儲存':B.conf.review&&!B.admin?'送出審核':'貼上去';image='';noimg=false;$('pic').value='';preview('');
+  if(p&&p.img){const i=pic(p);preview(i.src);$('pv').referrerPolicy='no-referrer'}
+  $('colbox').hidden=B.conf.layout!=='cols';$('col').textContent='';B.conf.cols.forEach((x,i)=>{const o=el('option','',x);o.value=i;$('col').append(o)});$('col').value=Math.min(p?p.col:c||0,B.conf.cols.length-1);pick('pc',p?p.color:0);fail('ee');$('edit').showModal();
+}
+$('fab').onclick=()=>form();
+$('nopic').onclick=()=>{image='';noimg=true;$('pic').value='';preview('')};
+$('pic').onchange=async e=>{const f=e.target.files[0];if(!f)return;fail('ee');const u=URL.createObjectURL(f);
+  try{const i=new Image();i.src=u;await i.decode();let s=Math.min(1,1280/Math.max(i.naturalWidth,i.naturalHeight)),q=.82,d;
+    for(let n=0;n<6;n++){const c=el('canvas');c.width=Math.max(1,i.naturalWidth*s);c.height=Math.max(1,i.naturalHeight*s);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<700000)break;s*=.8;q=.72}
+    image=d;noimg=false;preview(d)}
+  catch{fail('ee','這張圖片讀不到，請換成 JPG 或 PNG。');e.target.value=''}finally{URL.revokeObjectURL(u)}};
+$('ef').onsubmit=e=>{e.preventDefault();lock($('save'),async()=>{fail('ee');
+  let link=$('link').value.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
+  const o={nick:$('nick').value,title:$('title').value,text:$('text').value,link,color:picked('pc'),col:$('col').value,image,noimage:noimg};if(editing)o.id=editing.id;
+  const t=$('save').textContent;$('save').textContent='傳送中…';
+  try{const r=await call(editing?'p_edit':'p_add',o);if(!editing)put(sessionStorage,'mrk-wallnick',$('nick').value.trim());$('title').value=$('text').value=$('link').value='';editing=null;$('edit').close();toast(r.pending?'已送出，老師審核後大家就看得到':'已貼上');await fresh()}
+  catch(x){fail('ee',x.message)}$('save').textContent=t})};
+
+/* ---------- 單則與留言 ---------- */
+function show(i){seen=i;$('cn').value=get(sessionStorage,'mrk-wallnick');$('vb').textContent='';const p=B.posts.find(x=>x.id===i);if(!p)return;
+  $('vt').textContent=p.title||p.nick+'的貼文';if(p.img)$('vb').append(pic(p));$('vb').append(el('span','by',p.nick+'，'+when(p.time)));if(p.text)$('vb').append(el('span','full',p.text));if(p.link)$('vb').append(linkBox(p.link));detail();$('view').showModal()}
+function detail(){const p=B.posts.find(x=>x.id===seen);if(!p){$('view').close();return}
+  $('ch').hidden=$('coms').hidden=!B.conf.comment;$('cf').hidden=!(B.conf.comment&&(B.conf.open||B.admin));$('coms').textContent='';
+  for(const c of p.comments){const d=el('div');d.append(el('span','by',c.nick+'，'+when(c.time)+(c.wait?'，等待審核':'')),el('p','',c.text));if(B.admin&&c.wait)d.append(btn('通過',()=>run('c_ok',{id:c.id})));if(c.mine||B.admin)d.append(btn('刪除',()=>sure('刪除這則留言？',()=>run('c_del',{id:c.id},1))));$('coms').append(d)}
+  if(!p.comments.length)$('coms').append(el('p','tip','還沒有留言。'))}
+$('view').onclose=()=>seen=null;
+$('cf').onsubmit=e=>{e.preventDefault();lock(e.submitter||$('cf').lastElementChild,async()=>{const text=$('ct').value.trim();if(!text)return toast('請輸入留言');try{const r=await call('c_add',{id:seen,nick:$('cn').value,text});put(sessionStorage,'mrk-wallnick',$('cn').value.trim());$('ct').value='';if(r.pending)toast('已送出，等老師審核');await fresh()}catch(x){toast(x.message)}})};
+
+/* ---------- 設定、分享、匯出 ---------- */
+let making=false;
+function settings(n){making=n;const f=n?{desc:'',layout:'wall',cols:['第一組','第二組','第三組'],bg:'0',open:true,comment:true,review:true}:B.conf;$('sh').textContent=n?'建立新的牆':'牆的設定';$('st').value=n?'':B.title;$('sd').value=f.desc;$('sl').value=f.layout;$('sc').value=f.cols.join('\n');pick('bg',f.bg);$('so').checked=f.open;$('sm').checked=f.comment;$('sr').checked=f.review;fail('se');$('set').showModal()}
+$('make').onclick=()=>settings(true);$('conf').onclick=()=>settings(false);
+$('sf').onsubmit=e=>{e.preventDefault();lock(e.submitter||$('sf').querySelector('.btn'),async()=>{const o={title:$('st').value,conf:{desc:$('sd').value,layout:$('sl').value,cols:$('sc').value.split('\n'),bg:picked('bg'),open:$('so').checked,comment:$('sm').checked,review:$('sr').checked}};
+  try{const r=await call(making?'b_new':'b_set',o);$('set').close();if(making)location.hash='b-'+r.id;else await fresh()}catch(x){fail('se',x.message)}})};
+$('share').onclick=()=>{const u=location.origin+location.pathname+'#b-'+id;$('url').value=u;const q=qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:8});$('sharebox').showModal()};
+$('copyurl').onclick=async()=>{try{await navigator.clipboard.writeText($('url').value);toast('已複製連結')}catch{$('url').select()}};
+$('csv').onclick=()=>{const q=x=>{x=String(x);if(/^[=+\-@\t]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'},R=[['時間','暱稱','標題','內容','連結','欄','讚','狀態','留言']];for(const p of sorted())R.push([when(p.time),p.nick,p.title,p.text,p.link,B.conf.layout==='cols'?B.conf.cols[p.col]:'',p.likes,p.wait?'待審':'公開',p.comments.map(c=>c.nick+'：'+c.text).join('\n')]);
+  const a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+R.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='協作牆.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+
+function route(){const m=/^#b-([A-Z0-9]{10})$/.exec(location.hash);document.querySelectorAll('dialog[open]').forEach(d=>d.close());clearTimeout(timer);B=null;ver='';$('q').value='';id=m?m[1]:'';$('home').hidden=!!m;$('room').hidden=!m;$('room').style.display=m?'flex':'none';
+  if(!m){document.title='協作牆';home();return}$('bt').textContent='協作牆';$('bd').textContent='';$('fab').hidden=$('conf').hidden=$('csv').hidden=true;$('lanes').textContent='';$('lanes').append(el('p','none','載入中…'));(async()=>{while(busy)await new Promise(r=>setTimeout(r,100));await pull(1);tick()})()}
+addEventListener('hashchange',route);
+if(!API){$('home').hidden=false;toast('還沒接上後台')}else route();
+}</script></body></html>
