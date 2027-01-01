@@ -25,4 +25,4 @@ window.TOOLS = [
 
 /* 學生作品區的後台網址:GAS 部署後，把 /exec 結尾的網址貼在引號裡。
    留空白時，作品區只會顯示示範作品，也不能上傳。 */
-window.STUDENT_API = "";
+window.STUDENT_API = "https://script.google.com/macros/s/AKfycbzZVFLXpjMqF6Ohzv4naWzYBhQGeTLUFJwe9y0be5mSYOt7Tph6WmWVbBZ34kgW5C10Xw/exec";
