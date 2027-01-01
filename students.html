@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<title>學生作品區</title>
+<meta name="claude:search" content="A bright gallery of student-made games and tools in Traditional Chinese. Visitors search, filter and run each work in an isolated player.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="frame-src 'none'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="student.css">
+<style>
+.bar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:26px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.card{text-align:left;border:0;border-radius:10px;background:var(--sky);padding:20px;min-height:180px;display:flex;flex-direction:column;cursor:pointer;transition:background .15s,transform .15s}
+.card:hover{background:#d6e4ff;transform:translateY(-3px)}.card b{font-size:20px;line-height:1.35;overflow-wrap:anywhere}.card .d{color:var(--soft);margin:6px 0 14px;overflow-wrap:anywhere}
+.card .who{margin-top:auto;font-size:14px}.card .run{color:var(--blue);font-weight:700}
+#player{position:fixed;inset:0;height:100dvh;background:#fff;display:flex;flex-direction:column;z-index:9}
+#player header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:var(--ink);color:#fff}#player h2{font-size:18px;flex:1 1 160px;overflow-wrap:anywhere}
+#player .btn{min-height:44px;padding:0 14px}#stage{flex:1;display:grid}#stage iframe{width:100%;height:100%;border:0;background:#fff}#stage p{margin:auto;padding:20px}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bar label:first-child{grid-column:1/-1}}
+</style></head><body>
+<header class="top"><div class="in"><nav aria-label="主選單"><a href="index.html">MR.K的數位倉庫</a><a href="students.html" aria-current="page">學生作品</a><a href="upload.html">上傳作品</a></nav>
+<h1>學生作品區</h1><p>這裡的遊戲和工具都是學生用 AI 做的。點開就能執行。作品裡如果要你輸入密碼或個人資料，請不要填，並告訴老師。</p><a class="btn" href="upload.html">上傳我的作品</a></div></header>
+<main class="in"><p class="note" id="msg" role="status">正在載入作品…</p>
+<div class="bar"><label for="q">找作品<input id="q" type="search" placeholder="作品名稱或暱稱" autocomplete="off"></label><label for="fk">類型<select id="fk"><option value="">全部</option><option>遊戲</option><option>工具</option></select></label><label for="fc">班級<select id="fc"><option value="">全部</option></select></label></div>
+<div id="list"></div></main>
+<div id="player" role="dialog" aria-modal="true" aria-labelledby="pt" hidden><header><h2 id="pt"></h2><button class="btn" id="again">重新開始</button><button class="btn" id="full">全螢幕</button><button class="btn alt" id="close">關閉</button></header><div id="stage"></div></div>
+<footer><div class="in"><a href="index.html">回到數位倉庫</a></div></footer>
+<script src="tools.js"></script><script src="student.js"></script>
+<script>{
+let works=[],html='',back=null,turn=0;
+const say=(t,bad)=>{$('msg').hidden=!t;$('msg').textContent=t;$('msg').classList.toggle('bad',!!bad)};
+function show(){
+  const q=$('q').value.trim().toLowerCase(),k=$('fk').value,c=$('fc').value;$('list').textContent='';
+  const L=works.filter(w=>(!k||w.kind===k)&&(!c||w.cls===c)&&[w.title,w.nick,w.desc].join(' ').toLowerCase().includes(q));
+  for(const w of L){const b=el('button','card');b.append(el('b','',w.title),el('span','d',w.desc),el('span','who',w.kind+'，'+w.cls+' '+w.nick),el('span','run',w.kind==='遊戲'?'開始玩':'打開工具'));b.onclick=()=>{back=b;location.hash='w-'+w.id};$('list').append(b)}
+  if(!L.length&&works.length)$('list').append(el('p','','沒有符合的作品，換個條件試試。'));
+}
+async function route(){
+  const m=/^#(w|p)-([\w-]+)$/.exec(location.hash),n=++turn;
+  if(!m){if(!$('player').hidden){$('player').hidden=true;$('stage').textContent='';document.body.style.overflow='';if(back)back.focus()}return}
+  const w=works.find(x=>x.id===m[2]);
+  $('pt').textContent=w?w.title:'作品';$('player').hidden=false;document.body.style.overflow='hidden';html='';$('stage').textContent='';$('stage').append(el('p','','正在打開作品…'));$('close').focus();
+  try{
+    let r;if(!API){if(m[2]!=='demo')throw new Error('找不到這個作品');r=DEMO}else r=await api(m[1]==='w'?{action:'get',id:m[2]}:{action:'preview',key:m[2]});
+    if(n!==turn)return;html=r.html;$('pt').textContent=(m[1]==='p'?'審核預覽:':'')+r.title;play($('stage'),html);
+  }catch(e){if(n===turn){$('stage').textContent='';$('stage').append(el('p','','打不開這個作品:'+e.message))}}
+}
+const close=()=>{history.replaceState(null,'',location.pathname+location.search);route()};
+$('close').onclick=close;$('again').onclick=()=>{if(html)play($('stage'),html)};
+$('full').onclick=()=>{const p=$('stage').requestFullscreen?.();p?.catch?.(()=>{})};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('player').hidden)close()});
+addEventListener('hashchange',route);
+for(const i of['q','fk','fc'])$(i).addEventListener('input',show);
+(async()=>{
+  const pv=location.hash.startsWith('#p-');if(pv)route();
+  if(!API){works=[DEMO];say('作品區還沒接上後台，先放一個示範作品。')}
+  else try{works=(await api({action:'list'})).works;say(works.length?'':'還沒有上架的作品，來當第一個吧。')}catch(e){say('作品載入失敗，請重新整理。'+e.message,1)}
+  for(const c of[...new Set(works.map(w=>w.cls))].sort())$('fc').append(el('option','',c));
+  show();if(!pv)route();
+})();
+}</script></body></html>

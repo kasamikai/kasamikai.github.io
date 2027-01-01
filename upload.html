@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<title>上傳學生作品</title>
+<meta name="claude:search" content="An upload form in Traditional Chinese where students submit a single-file HTML game or tool, test it in an isolated preview, and send it for teacher review.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="frame-src 'none'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="student.css">
+<style>
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}form>div{display:grid;gap:18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+#code{height:170px;font:14px/1.5 Consolas,monospace;resize:vertical}
+.drop{border:2px dashed var(--blue);border-radius:10px;padding:18px;background:var(--sky)}.drop.on{background:#d6e4ff}
+#screen{height:440px;border:2px solid var(--line);border-radius:10px;overflow:hidden;display:grid}#screen iframe{width:100%;height:100%;border:0}#screen p{margin:auto;padding:20px;text-align:center;color:var(--soft)}
+#warn{margin:0;white-space:pre-line;overflow-wrap:anywhere}.ok{display:flex;gap:12px;align-items:flex-start;font-weight:400}.ok input{width:24px;min-height:24px;height:24px;flex:none;margin:2px 0 0}
+#done strong{display:block;font-size:34px;letter-spacing:.08em}#done .btn{margin:14px 8px 0 0}
+details{margin-bottom:26px;border:2px solid var(--line);border-radius:10px;padding:6px 18px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;color:var(--blue)}details p{margin-bottom:12px}
+@media(max-width:760px){form{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="top"><div class="in"><nav aria-label="主選單"><a href="index.html">MR.K的數位倉庫</a><a href="students.html">學生作品</a><a href="upload.html" aria-current="page">上傳作品</a></nav>
+<h1>上傳我的作品</h1><p>放入 AI 幫你做的 HTML 檔，先試玩，沒問題再送出。老師審核後就會出現在作品區。</p></div></header>
+<main class="in"><p class="note" id="off" hidden>上傳功能還沒接上後台，現在可以試玩，但不能送出。</p>
+<details><summary>請 AI 做作品時，加上這段話</summary><p id="ask">請把所有內容做成「一個」HTML 檔，CSS 和 JavaScript 都寫在裡面。圖片請用 SVG、CSS 或 Canvas 畫，音效用程式產生，不要連到外部網站，也不要使用 API。手機和電腦都要能操作。請給我完整程式碼，不要省略。</p><button class="btn alt" id="copy" type="button">複製這段話</button></details>
+<div class="note" id="done" role="status" hidden></div>
+<form id="f" novalidate><div>
+<label for="file" class="drop" id="drop">選擇或拖曳 HTML 檔<input id="file" type="file" accept=".html,.htm,text/html"></label>
+<label for="code">或直接貼上程式碼<textarea id="code" spellcheck="false" placeholder="&lt;!DOCTYPE html&gt; …"></textarea></label>
+<div><div id="screen"><p>放入作品後，按「試玩」在這裡執行。</p></div></div>
+<button class="btn alt" type="button" id="try">試玩</button><p class="note bad" id="warn" role="status" hidden></p>
+</div><div>
+<label for="title">作品名稱<input id="title" maxlength="40"></label>
+<label for="desc">怎麼玩、怎麼用<input id="desc" maxlength="100"></label>
+<div class="two"><label for="kind">類型<select id="kind"><option>遊戲</option><option>工具</option></select></label><label for="cls">班級<input id="cls" maxlength="10" placeholder="例如 703"></label></div>
+<label for="nick">暱稱 <small>會公開，不要寫真實姓名</small><input id="nick" maxlength="12" autocomplete="off"></label>
+<label for="seat">座號 <small>只有老師看得到</small><input id="seat" maxlength="4" inputmode="numeric" autocomplete="off"></label>
+<label for="pass">上傳碼 <small>老師上課時會告訴你</small><input id="pass" maxlength="20" autocomplete="off"></label>
+<label for="edit">修改碼 <small>更新舊作品才要填，第一次上傳請留空</small><input id="edit" maxlength="12" autocomplete="off"></label>
+<label class="ok" for="agree"><input id="agree" type="checkbox"><span>我的作品裡沒有真實姓名、照片、電話或密碼，也沒有讓人不舒服的內容。</span></label>
+<p class="note bad" id="err" role="alert" hidden></p><button class="btn" id="send">送出作品</button></div></form></main>
+<footer><div class="in"><a href="index.html">回到數位倉庫</a></div></footer>
+<script src="tools.js"></script><script src="student.js"></script>
+<script>{
+const MAX=2000000,keep=['title','desc','kind','cls','nick'];let frame=null,notes=new Set;
+$('off').hidden=!!API;
+try{for(const k of keep){const v=sessionStorage.getItem('mrk-'+k);if(v)$(k).value=v}}catch{}
+for(const k of keep)$(k).addEventListener('input',()=>{try{sessionStorage.setItem('mrk-'+k,$(k).value)}catch{}});
+const warn=()=>{$('warn').hidden=!notes.size;$('warn').textContent=[...notes].slice(0,5).join('\n')};
+const err=t=>{$('err').hidden=!t;$('err').textContent=t||''};
+function problem(h){
+  if(!h.trim())return'請先放入 HTML 檔，或貼上程式碼。';
+  if(h.length>MAX)return'檔案太大，上限大約 2 MB。請把圖片縮小或改用程式畫。';
+  if(!/<(html|body|script|div|canvas|button|svg|main|h1)[\s>]/i.test(h))return'這看起來不是 HTML。請跟 AI 說「做成一個完整的 HTML 檔」。';
+  return'';
+}
+function test(){
+  const h=$('code').value,p=problem(h);notes=new Set;frame=null;
+  if(p){$('screen').textContent='';$('screen').append(el('p','',p));warn();return}
+  const d=new DOMParser().parseFromString(h,'text/html'),miss=[...d.querySelectorAll('script[src],link[rel=stylesheet][href],img[src],audio[src],video[src],source[src]')].map(e=>e.getAttribute('src')||e.getAttribute('href')).filter(u=>!/^(https?:|data:|blob:|\/\/)/i.test(u));
+  if(miss.length)notes.add('作品還需要其他檔案:'+[...new Set(miss)].slice(0,4).join('、')+'。請 AI 把它們合併成一個 HTML 檔。');
+  if(!$('title').value&&d.title){$('title').value=d.title.slice(0,40);$('title').dispatchEvent(new Event('input'))}
+  warn();frame=play($('screen'),h);
+}
+addEventListener('message',e=>{if(!frame||e.source!==frame.contentWindow||!e.data)return;const t=String(e.data.text);
+  if(e.data.mrk==='error')notes.add('程式出錯:'+t+'。可以把這句話貼給 AI 請它修。');
+  if(e.data.mrk==='blocked')notes.add('作品想連到外部，已被擋下:'+t);warn()});
+async function load(f){if(!f)return;if(!/\.html?$/i.test(f.name)){notes=new Set(['只能上傳 .html 檔。如果是 zip 或多個檔案，請 AI 合併成一個 HTML 檔。']);warn();return}if(f.size>MAX*3){notes=new Set(['檔案太大，上限大約 2 MB。']);warn();return}$('code').value=await f.text();test()}
+$('file').onchange=e=>load(e.target.files[0]);
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('on')};$('drop').ondragleave=()=>$('drop').classList.remove('on');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('on');load(e.dataTransfer.files[0])};
+$('try').onclick=test;
+const copy=async(b,t)=>{try{await navigator.clipboard.writeText(t);b.textContent='已複製'}catch{b.textContent='請手動選取複製'}};
+$('copy').onclick=e=>copy(e.target,$('ask').textContent);
+$('f').onsubmit=async e=>{
+  e.preventDefault();err('');
+  const v=i=>$(i).value.trim(),p=problem($('code').value);if(p)return err(p);
+  for(const[i,n]of[['title','作品名稱'],['desc','怎麼玩、怎麼用'],['cls','班級'],['nick','暱稱'],['seat','座號'],['pass','上傳碼']])if(!v(i)){err('請填寫「'+n+'」。');$(i).focus();return}
+  if(!$('agree').checked)return err('請先確認作品內容，再勾選。');
+  if(!API)return err('後台還沒接上，暫時不能送出。');
+  const b=$('send');b.disabled=true;b.textContent='上傳中，請不要關閉…';
+  try{
+    const r=await api({action:'upload',html:$('code').value,title:v('title'),desc:v('desc'),kind:$('kind').value,cls:v('cls'),nick:v('nick'),seat:v('seat'),pass:v('pass'),edit:v('edit')});
+    const d=$('done');d.textContent='';d.append(el('h2','',r.live?'上傳成功，作品已經上架':'上傳成功，等老師審核'),el('p','','這是你的修改碼。之後要更新作品會用到，請記下來:'),el('strong','',r.edit));
+    const c=el('button','btn','複製修改碼'),n=el('button','btn alt','再上傳一個');c.onclick=()=>copy(c,r.edit);n.onclick=()=>{d.hidden=true;$('f').hidden=false};d.append(c,n);d.hidden=false;
+    $('f').hidden=true;$('code').value='';$('file').value='';$('title').value='';$('desc').value='';$('edit').value='';$('seat').value='';$('agree').checked=false;$('screen').textContent='';frame=null;notes=new Set;warn();
+    try{sessionStorage.removeItem('mrk-title');sessionStorage.removeItem('mrk-desc')}catch{}
+    d.scrollIntoView({block:'center'});
+  }catch(x){err('沒有上傳成功:'+x.message)}
+  b.disabled=false;b.textContent='送出作品';
+};
+}</script></body></html>
