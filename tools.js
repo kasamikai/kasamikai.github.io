@@ -17,6 +17,7 @@
    ============================================================ */
 window.ZONES = [
   { name: "網頁工具", desc: "打開瀏覽器就能用的小工具。" },
+  { name: "教學", desc: "操作機器之前，先看這裡。" },
   { name: "收繳件", desc: "線上繳交檔案與資料。" }
 ];
 
@@ -57,10 +58,31 @@ window.TOOLS = [
     login: false
   },
   {
+    name: "向量繪圖",
+    zone: "網頁工具",
+    desc: "鋼筆、圖形、文字都能畫，存成 SVG 或 DXF，直接拿去切割。",
+    url: "https://kasamikai.github.io/draw.html",
+    login: false
+  },
+  {
+    name: "影片剪輯",
+    zone: "網頁工具",
+    desc: "剪接影片和照片，加字幕、配樂、旁白，輸出 MP4。",
+    url: "https://kasamikai.github.io/video.html",
+    login: false
+  },
+  {
     name: "電路實驗室",
     zone: "網頁工具",
     desc: "Arduino、ESP32 接線圖、模擬、範例程式和小測驗。",
     url: "https://kasamikai.github.io/circuit.html",
+    login: false
+  },
+  {
+    name: "機具教學",
+    zone: "教學",
+    desc: "雷雕、3D 列印、CNC、裁紙機、貼紙機的操作說明和安全測驗。",
+    url: "https://kasamikai.github.io/guide.html",
     login: false
   },
   {
