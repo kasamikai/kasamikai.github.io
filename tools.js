@@ -38,7 +38,7 @@ window.TOOLS = [
   {
     name: "3D 展示間",
     zone: "網頁工具",
-    desc: "和大家一起展出 3D 模型，選擇展示動作，還能拍照錄影。",
+    desc: "老師開房間，大家一起展出 3D 模型，還能選展示動作。",
     url: "https://kasamikai.github.io/viewer.html",
     login: false
   },
@@ -63,6 +63,13 @@ window.TOOLS = [
     url: "https://kasamikai.github.io/circuit.html",
     login: false
   },
+  {
+    name: "作品繳交",
+    zone: "收繳件",
+    desc: "填寫班級、座號、姓名，把作品檔案交給老師。",
+    url: "https://kasamikai.github.io/submit.html",
+    login: false
+  }
 ];
 
 /* 學生作品區的後台網址:GAS 部署後，把 /exec 結尾的網址貼在引號裡。
