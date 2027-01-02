@@ -34,7 +34,7 @@ let pr=fresh(),media=new Map,sel=null,T=0,playing=false,pps=60,past=[],future=[]
 const R={'16:9':[16,9],'9:16':[9,16],'1:1':[1,1],'4:3':[4,3]},clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=Math.floor((t%60)*10)/10;return m+':'+(s<10?'0':'')+s.toFixed(1)},r3=x=>Math.round(x*1000)/1000;
 const dims=s=>{const[a,b]=R[pr.ratio];return a>=b?[Math.round(s*a/b/2)*2,s]:[s,Math.round(s*b/a/2)*2]};
 /* ---------- 時間計算 ---------- */
-const len=c=>(c.out-c.in)/c.speed;
+const len=c=>(c.out-c.in)/(c.speed||1);
 function lay(){let t=0;const o=[];pr.clips.forEach((c,i)=>{const L=len(c),p=pr.clips[i-1];let ov=0;if(p&&(p.trans==='dis'||p.trans==='slide'))ov=Math.min(p.td,len(p)*.45,L*.45);const s=t-ov;o.push({c,i,s,e:s+L,ov});t=s+L});return o}
 const total=()=>{const L=lay();return Math.max(L.length?L.at(-1).e:0,...pr.texts.map(x=>L.length?0:x.s+x.d),...pr.auds.map(a=>L.length?0:a.s+len(a)),0)};
 const dipOut=(L,k)=>{const n=L[k].c,x=L[k+1]&&(n.trans==='black'||n.trans==='white')?n.trans:null;return x?{c:x,d:Math.min(n.td/2,len(n)*.45)}:null};
