@@ -38,7 +38,7 @@ window.TOOLS = [
   {
     name: "3D 展示間",
     zone: "網頁工具",
-    desc: "匯入 3D 模型，放進展覽館、書桌或戶外場景，拍照錄影。",
+    desc: "和大家一起展出 3D 模型，選擇展示動作，還能拍照錄影。",
     url: "https://kasamikai.github.io/viewer.html",
     login: false
   },

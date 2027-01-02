@@ -1,0 +1,17 @@
+/* 把模型壓成小檔再上傳:頂點共用、座標量化成 16 位元、gzip。有動畫或貼圖的 GLB 保留原檔 */
+const gz=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+const b64=u=>new Promise((y,n)=>{const r=new FileReader;r.onload=()=>y(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>n(r.error);r.readAsDataURL(new Blob([u]))});
+const MAX=6.5e6;
+export async function pack(it,T){
+  let tex=false;it.inner.traverse(x=>x.isMesh&&[].concat(x.userData.m0||x.material).forEach(m=>{if(m.map||m.vertexColors)tex=true}));
+  if(it.raw.ext==='glb'&&(it.clips.length||tex)){const u=await gz(new Uint8Array(it.raw.buf));if(u.length<=MAX)return{fmt:'glb',size:u.length,data:await b64(u)};if(it.clips.length)throw Error('這個動畫模型太大了，壓縮後要在 6.5 MB 以下。請縮小貼圖再試')}
+  it.bits?.forEach(b=>b.x.position.copy(b.p));it.inner.updateMatrixWorld(true);const inv=it.inner.matrixWorld.clone().invert(),parts=[],bufs=[];let off=0,tri=0;
+  it.inner.traverse(x=>{if(x.isMesh&&x.geometry.attributes.position)tri+=(x.geometry.index||x.geometry.attributes.position).count/3});if(tri>600000)throw Error('模型有 '+Math.round(tri/10000)+' 萬個面，太細了。請先減面到 60 萬以下');
+  const add=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength),at=off;bufs.push([at,u]);off+=Math.ceil(u.length/4)*4;return at};
+  it.inner.traverse(x=>{if(!x.isMesh||!x.geometry.attributes.position)return;const p=x.geometry.attributes.position,ix=x.geometry.index,n=(ix||p).count,M=inv.clone().multiply(x.matrixWorld),v=new T.Vector3,w=new Float32Array(p.count*3),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(M);[v.x,v.y,v.z].forEach((c,k)=>{w[i*3+k]=c;if(c<lo[k])lo[k]=c;if(c>hi[k])hi[k]=c})}
+    const S=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2],1e-6)/65535,map=new Map,Q=[],id=new Uint32Array(p.count);for(let i=0;i<p.count;i++){const a=Math.round((w[i*3]-lo[0])/S),b=Math.round((w[i*3+1]-lo[1])/S),c=Math.round((w[i*3+2]-lo[2])/S),k=(a*65536+b)*65536+c;let j=map.get(k);if(j===undefined){j=Q.length/3;map.set(k,j);Q.push(a,b,c)}id[i]=j}
+    const F=[],flip=M.determinant()<0;for(let i=0;i+2<n;i+=3){const[a,b,c]=[0,1,2].map(k=>id[ix?ix.getX(i+k):i+k]);if(a!==b&&b!==c&&a!==c)flip?F.push(a,c,b):F.push(a,b,c)}if(!F.length)return;const big=Q.length/3>65535,m=[].concat(x.userData.m0||x.material)[0];parts.push({c:'#'+(m?.color?.getHexString?.()||'5b93ff'),o:lo,s:S,v:add(new Uint16Array(Q)),nv:Q.length,f:add(big?new Uint32Array(F):new Uint16Array(F)),nf:F.length,big})});
+  if(!parts.length)throw Error('這個模型沒有可以顯示的內容');
+  let h=new TextEncoder().encode(JSON.stringify(parts));const hl=Math.ceil(h.length/4)*4,out=new Uint8Array(4+hl+off).fill(32,4,4+hl);new DataView(out.buffer).setUint32(0,hl,true);out.set(h,4);for(const[a,u]of bufs)out.set(u,4+hl+a);const u=await gz(out);if(u.length>MAX)throw Error('模型壓縮後還有 '+(u.length/1e6).toFixed(1)+' MB，上限 6.5 MB。請先減少面數');return{fmt:'q',size:u.length,data:await b64(u)}}
+export function unpack(buf,T,mat){const hl=new DataView(buf).getUint32(0,true),L=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),B=4+hl,g=new T.Group;
+  for(const q of L){const v=new Uint16Array(buf,B+q.v,q.nv),f=q.big?new Uint32Array(buf,B+q.f,q.nf):new Uint16Array(buf,B+q.f,q.nf),p=new Float32Array(q.nf*3);for(let i=0;i<q.nf;i++)for(let k=0;k<3;k++)p[i*3+k]=q.o[k]+v[f[i]*3+k]*q.s;const b=new T.BufferGeometry;b.setAttribute('position',new T.BufferAttribute(p,3));g.add(new T.Mesh(T.toCreasedNormals(b,.6),mat(q.c,.5)))}return g}
