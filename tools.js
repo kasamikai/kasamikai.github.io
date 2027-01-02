@@ -23,6 +23,13 @@ window.ZONES = [
 
 window.TOOLS = [
   {
+    name: "課堂傳檔",
+    zone: "網頁工具",
+    desc: "上課時把檔案傳到大家的電腦，同一個網路會自動出現。",
+    url: "https://kasamikai.github.io/go.html",
+    login: false
+  },
+  {
     name: "協作牆",
     zone: "網頁工具",
     desc: "大家一起貼文字、圖片和連結，還能按讚、留言。",
